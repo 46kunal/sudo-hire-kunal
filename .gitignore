@@ -1,0 +1,9 @@
+# Private signing keys. Never commit these.
+.keys/
+*.pem.private
+*-private.pem
+
+node_modules/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
