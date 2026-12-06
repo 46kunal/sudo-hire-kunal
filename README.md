@@ -2,7 +2,7 @@
 
 Portfolio site for Kunal Yawatkar: security engineering, full-stack, AI and IoT.
 
-Plain HTML, CSS and JavaScript modules. No framework, no build step, no third-party scripts, no cookies.
+Plain HTML, CSS and JavaScript modules. No framework, no build step, no cookies, and no third-party requests: scripts, styles and fonts are all served from this site.
 
 ## What's on the page
 
@@ -53,6 +53,7 @@ css/main.css          all styles (no inline styles: the CSP forbids them)
 js/                   one module per feature, loaded independently
 cv/                   signed CV, detached signature, public key
 vault/                CTF flag check
+assets/fonts/         self-hosted fonts (SIL OFL 1.1, licenses alongside)
 .well-known/          security.txt
 tools/                local server, CV signer, build logger
 vercel.json           security headers
