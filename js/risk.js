@@ -25,18 +25,33 @@ export function assetScore(scores) {
 
 export const band = (s) => (s >= 70 ? ['critical', '--crit'] : s >= 45 ? ['high', '--high'] : s >= 20 ? ['medium', '--med'] : ['low', '--info']);
 
-// EPSS values are approximate and change daily; they're here to show the formula.
+// EPSS values are approximate and change daily; they’re here to show the formula.
 const PRESETS = {
   log4shell: { cvss: 10, epss: 0.94, kev: true, crit: 'high', exp: 'external' },
   lab: { cvss: 10, epss: 0.94, kev: true, crit: 'low', exp: 'isolated' },
   dc: { cvss: 6.5, epss: 0.08, kev: false, crit: 'critical', exp: 'internal' },
 };
 
+// The plain-language quiz maps onto the exact inputs.
+const QUIZ = {
+  sev: { minor: { cvss: 4.0 }, serious: { cvss: 7.5 }, critical: { cvss: 9.8 } },
+  threat: { none: { epss: 0.02, kev: false }, some: { epss: 0.3, kev: false }, active: { epss: 0.9, kev: true } },
+  exp: { isolated: { exp: 'isolated' }, internal: { exp: 'internal' }, external: { exp: 'external' } },
+  crit: { low: { crit: 'low' }, high: { crit: 'high' }, critical: { crit: 'critical' } },
+};
+const ADVICE = [
+  [70, 'Drop everything and fix it today.', 'bad'],
+  [45, 'Fix it this week.', 'warn'],
+  [20, 'Schedule a fix, no rush.', 'neutral'],
+  [0, 'Low priority. Note it and move on.', 'good'],
+];
+
 export function initRisk() {
   const form = $('#rk-form');
   if (!form) return;
   const gauge = $('#rk-gauge');
   const factors = $('#rk-factors');
+  const verdict = $('#rk-verdict');
 
   // calibrated 0-100 scale with a needle
   const SW = 400, X0 = 8, X1 = SW - 8, BASE = 22;
@@ -74,6 +89,10 @@ export function initRisk() {
     num.textContent = score.toFixed(1);
     label.className = 'scale-band b-' + name;
     label.textContent = `${name} risk · out of 100`;
+    const [, advice, tone] = ADVICE.find(([min]) => score >= min);
+    verdict.dataset.tone = tone;
+    verdict.textContent = advice + explain(p);
+    syncQuiz(p);
 
     const rows = [
       ['CVSS', p.cvss / 10, 1],
@@ -88,6 +107,40 @@ export function initRisk() {
       return el('li', {}, el('span', { class: 'seg-bar' }, fill), el('span', { class: 'seg-name' }, n), el('span', { class: 'seg-val' }, `×${v.toFixed(2)}`));
     }));
   }
+
+  function explain(p) {
+    const bits = [];
+    if (p.exp === 'external') bits.push('anyone online can reach it');
+    if (p.exp === 'isolated') bits.push('almost nobody can reach it');
+    if (p.kev || p.epss >= 0.5) bits.push('attackers are already using it');
+    if (p.crit === 'critical') bits.push('the machine matters a lot');
+    if (p.crit === 'low') bits.push('the machine doesn’t matter much');
+    if (!bits.length) return '';
+    const list = bits.length > 1 ? bits.slice(0, -1).join(', ') + ' and ' + bits.at(-1) : bits[0];
+    return ` Mainly because ${list}.`;
+  }
+
+  // Highlight the quiz answers that match the current exact inputs.
+  function syncQuiz(p) {
+    for (const group of $$('[data-q]')) {
+      const opts = QUIZ[group.dataset.q];
+      for (const b of $$('button', group)) {
+        const want = opts[b.dataset.v];
+        const on = Object.entries(want).every(([k, v]) => (k === 'cvss' || k === 'epss' ? Math.abs(p[k] - v) < 1e-9 : p[k] === v));
+        b.setAttribute('aria-checked', String(on));
+      }
+    }
+  }
+
+  $$('[data-q]').forEach((group) => group.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const [k, v] of Object.entries(QUIZ[group.dataset.q][b.dataset.v])) {
+      if (k === 'kev') form.kev.checked = v; else form[k].value = v;
+    }
+    $$('[data-risk]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    update();
+  }));
 
   form.addEventListener('input', update);
   form.addEventListener('change', update);
