@@ -108,10 +108,10 @@ const STAGE_TECH = {
 const ATTACK_RELS = new Set(['exposes_web', 'exposes_database', 'exposes_remote', 'shares_files', 'trusts']);
 
 const ZONES = [
-  { label: 'INTERNET', x: 20, w: 120 },
+  { label: 'Internet', x: 20, w: 120 },
   { label: 'DMZ', x: 170, w: 160 },
-  { label: 'INTERNAL', x: 360, w: 200 },
-  { label: 'RESTRICTED', x: 590, w: 190 },
+  { label: 'Internal', x: 360, w: 200 },
+  { label: 'Restricted', x: 590, w: 190 },
 ];
 
 // Illustrative assets. Findings are [cvss, epss, kev].
@@ -258,7 +258,7 @@ export function initGraph() {
   function intro() {
     side.replaceChildren(
       el('h3', {}, 'Skills ↔ projects'),
-      el('p', {}, 'Gold nodes are projects and blue ones are skills. Click any node. The map runs a breadth-first search from it and colours everything by how many hops away it is.'),
+      el('p', {}, 'Outlined nodes are projects, the rest are skills. Click one: the map runs a breadth-first search from it and shades everything by how many hops away it is.'),
       el('p', { class: 'small muted' }, 'Try Python, then ESP32.'));
   }
 
