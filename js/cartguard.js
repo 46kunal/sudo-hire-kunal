@@ -180,7 +180,7 @@ export async function initCartGuard() {
       row('signature', 'fail', `${v.error} → HTTP ${ERR[v.error]}`);
       for (const n of ['budget', 'item', 'size', 'deliver_by', 'merchant']) row(n, '-', 'not evaluated');
       llmBox.replaceChildren('LLM reviewer not consulted. The mandate failed verification.');
-      setVerdict('blocked', 'BLOCKED', `Typed failure ${v.error} (HTTP ${ERR[v.error]}). Nothing past this point runs.`);
+      setVerdict('blocked', 'BLOCKED', `Typed failure ${v.error} (HTTP ${ERR[v.error]}). Nothing past this point runs. Click "Sign mandate" to issue a fresh token.`);
       return;
     }
 
@@ -200,7 +200,7 @@ export async function initCartGuard() {
     llmBox.replaceChildren(
       'LLM reviewer: ', el('b', { class: vote === 'APPROVE' ? 'gold' : '' }, vote), ` (${conf.toFixed(2)}) `, note,
       el('span', { class: 'advisory' }, disagree
-        ? '⚠ The model said approve and the guard said no. The guard wins. That is the whole design.'
+        ? '⚠ The model said approve. The guard said no, and the guard decides.'
         : 'advisory only · cannot change a rule result'));
     setVerdict(...verdict);
   }

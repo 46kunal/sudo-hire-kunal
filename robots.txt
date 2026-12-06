@@ -1,4 +1,4 @@
-# Hello, crawler. And hello, human who reads robots.txt. You're my kind of person.
+# Hello, crawler. If you're a person reading this, there's a CTF for you below.
 #
 # CTF: a flag is hidden on this site in 3 parts.
 #   part 1 is in the page source
