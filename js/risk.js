@@ -38,14 +38,23 @@ export function initRisk() {
   const gauge = $('#rk-gauge');
   const factors = $('#rk-factors');
 
-  // gauge: half circle
-  const R = 60, CX = 75, CY = 78;
-  const arc = `M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`;
-  const len = Math.PI * R;
-  const val = sv('path', { d: arc, class: 'val', 'stroke-dasharray': len, 'stroke-dashoffset': len });
-  const num = sv('text', { x: CX, y: CY - 8, 'text-anchor': 'middle', class: 'num' }, '0');
-  const label = el('div', { class: 'gauge-label' });
-  gauge.append(sv('svg', { viewBox: '0 0 150 90', 'aria-hidden': 'true' }, sv('path', { d: arc, class: 'track' }), val, num), label);
+  // calibrated 0-100 scale with a needle
+  const SW = 400, X0 = 8, X1 = SW - 8, BASE = 22;
+  const sx = (v) => X0 + (v / 100) * (X1 - X0);
+  const ticks = [];
+  for (let v = 0; v <= 100; v += 2) {
+    const major = v % 10 === 0;
+    ticks.push(sv('line', { x1: sx(v), x2: sx(v), y1: BASE, y2: BASE - (major ? 10 : v % 5 === 0 ? 6 : 3), class: major ? 'tick major' : 'tick' }));
+    if (major) ticks.push(sv('text', { x: sx(v), y: BASE + 14, 'text-anchor': 'middle', class: 'tick-label' }, String(v)));
+  }
+  const needle = sv('line', { x1: 0, x2: 0, y1: BASE - 18, y2: BASE + 3, class: 'needle' });
+  const num = el('span', { class: 'scale-num' }, '0');
+  const label = el('span', { class: 'scale-band' });
+  gauge.className = 'scale';
+  gauge.append(
+    el('div', { class: 'scale-read' }, num, label),
+    sv('svg', { viewBox: `0 0 ${SW} 44`, 'aria-hidden': 'true' },
+      sv('line', { x1: X0, x2: X1, y1: BASE + 0.5, y2: BASE + 0.5, class: 'base' }), ...ticks, needle));
 
   const read = () => ({
     cvss: Number(form.cvss.value),
@@ -60,23 +69,23 @@ export function initRisk() {
     $('#rk-cvss-o').textContent = p.cvss.toFixed(1);
     $('#rk-epss-o').textContent = p.epss.toFixed(2);
     const score = findingScore(p);
-    const [name, color] = band(score);
-    val.style.strokeDashoffset = String(len * (1 - score / 100));
-    val.style.stroke = `var(${color})`;
-    num.textContent = Math.round(score);
-    label.replaceChildren(el('strong', {}, `${name} risk`), `${score.toFixed(2)} / 100`);
+    const [name] = band(score);
+    needle.style.transform = `translateX(${sx(score)}px)`;
+    num.textContent = score.toFixed(1);
+    label.className = 'scale-band b-' + name;
+    label.textContent = `${name} risk · out of 100`;
 
     const rows = [
-      ['cvss / 10', p.cvss / 10, 1],
-      ['epss boost', 1 + 2 * p.epss, 3],
-      ['kev boost', p.kev ? 1.5 : 1, 1.5],
-      ['criticality', CRIT_MULT[p.crit], 2],
-      ['exposure', EXP_MULT[p.exp], 1.5],
+      ['CVSS', p.cvss / 10, 1],
+      ['EPSS', 1 + 2 * p.epss, 3],
+      ['KEV', p.kev ? 1.5 : 1, 1.5],
+      ['Asset', CRIT_MULT[p.crit], 2],
+      ['Exposure', EXP_MULT[p.exp], 1.5],
     ];
     factors.replaceChildren(...rows.map(([n, v, max]) => {
-      const bar = el('i');
-      bar.style.width = `${(v / max) * 100}%`;
-      return el('li', {}, el('span', {}, n), el('span', { class: 'bar' }, bar), el('span', {}, `×${v.toFixed(2)}`));
+      const fill = el('i');
+      fill.style.width = `${(v / max) * 100}%`;
+      return el('li', {}, el('span', { class: 'seg-bar' }, fill), el('span', { class: 'seg-name' }, n), el('span', { class: 'seg-val' }, `×${v.toFixed(2)}`));
     }));
   }
 
