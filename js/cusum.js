@@ -55,8 +55,8 @@ export function initCusum() {
 
   function colors() {
     return {
-      line: cssVar('--line'), muted: cssVar('--muted'), ink: cssVar('--ink-2'),
-      gold: cssVar('--gold'), blue: cssVar('--escalate'), fail: cssVar('--fail'), pass: cssVar('--pass'),
+      line: cssVar('--rule'), edge: cssVar('--edge'), muted: cssVar('--muted'), ink: cssVar('--ink'), ink2: cssVar('--ink-2'),
+      gold: cssVar('--gold'), fail: cssVar('--fail'), pass: cssVar('--pass'),
     };
   }
 
@@ -80,69 +80,73 @@ export function initCusum() {
 
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.lineWidth = 1;
+    const right = W - padR;
 
-    // frames
+    // axes: a baseline per plot and short ticks, no frames or grid
     ctx.strokeStyle = C.line;
-    ctx.strokeRect(padL, top0, W - padL - padR, topH);
-    ctx.strokeRect(padL, bot0, W - padL - padR, botH);
+    ctx.beginPath();
+    ctx.moveTo(padL, top0 + topH + 0.5); ctx.lineTo(right, top0 + topH + 0.5);
+    ctx.moveTo(padL, bot0 + botH + 0.5); ctx.lineTo(right, bot0 + botH + 0.5);
+    ctx.moveTo(padL - 0.5, top0); ctx.lineTo(padL - 0.5, top0 + topH);
+    ctx.moveTo(padL - 0.5, bot0); ctx.lineTo(padL - 0.5, bot0 + botH);
+    for (let s = 0; s <= 30; s += 5) { const tx = Math.round(x(s * HZ)) + 0.5; ctx.moveTo(tx, bot0 + botH); ctx.lineTo(tx, bot0 + botH + 4); }
+    for (const v of [4, 0, -4]) { const ty = Math.round(yTop(v)) + 0.5; ctx.moveTo(padL - 4, ty); ctx.lineTo(padL, ty); }
+    ctx.stroke();
     ctx.fillStyle = C.muted;
-    ctx.fillText('residual z', padL + 6, top0 + 12);
-    ctx.fillText('CUSUM S+ / S−', padL + 6, bot0 + 12);
+    ctx.fillText('residual z', padL + 6, top0 + 10);
+    ctx.fillText('CUSUM S+ / S−', padL + 6, bot0 + 10);
     ctx.fillText('+4', 8, yTop(4) + 4);
     ctx.fillText(' 0', 8, yTop(0) + 4);
     ctx.fillText('−4', 8, yTop(-4) + 4);
-    ctx.fillText('h', 20, yBot(p.h) + 4);
+    ctx.fillText('h', 22, yBot(p.h) + 4);
     for (let s = 0; s <= 30; s += 5) ctx.fillText(`${s}s`, x(s * HZ) - 8, H - 6);
 
-    // zero line + onset
-    ctx.setLineDash([3, 4]);
+    // zero line, wear onset, threshold
+    ctx.setLineDash([2, 4]);
     ctx.strokeStyle = C.line;
-    ctx.beginPath(); ctx.moveTo(padL, yTop(0)); ctx.lineTo(W - padR, yTop(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, yTop(0)); ctx.lineTo(right, yTop(0)); ctx.stroke();
     if (p.wear > 0) {
-      ctx.strokeStyle = C.muted;
+      ctx.strokeStyle = C.edge;
       ctx.beginPath(); ctx.moveTo(x(ONSET), top0); ctx.lineTo(x(ONSET), bot0 + botH); ctx.stroke();
       ctx.fillStyle = C.muted;
       ctx.fillText('wear starts', x(ONSET) + 4, top0 + topH - 6);
     }
-    // threshold
-    ctx.strokeStyle = C.fail;
-    ctx.beginPath(); ctx.moveTo(padL, yBot(p.h)); ctx.lineTo(W - padR, yBot(p.h)); ctx.stroke();
+    ctx.setLineDash([4, 4]);
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = C.gold;
+    ctx.beginPath(); ctx.moveTo(padL, yBot(p.h)); ctx.lineTo(right, yBot(p.h)); ctx.stroke();
+    ctx.globalAlpha = 1;
     ctx.setLineDash([]);
 
-    // residual dots + bias line
-    ctx.fillStyle = C.ink;
+    // residual samples, then the signal trace
+    ctx.fillStyle = C.muted;
+    ctx.globalAlpha = 0.6;
     for (let t = 0; t < upto; t++) {
       const v = Math.max(-4, Math.min(4, sim.z[t]));
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(x(t) - 1, yTop(v) - 1, 2, 2);
+      ctx.fillRect(x(t) - 0.75, yTop(v) - 0.75, 1.5, 1.5);
     }
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = C.gold;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let t = 0; t < upto; t++) (t ? ctx.lineTo : ctx.moveTo).call(ctx, x(t), yTop(sim.bias[t]));
-    ctx.stroke();
-
-    // S+ and S−
-    const line = (arr, color) => {
-      ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
-      for (let t = 0; t < upto; t++) (t ? ctx.lineTo : ctx.moveTo).call(ctx, x(t), yBot(arr[t]));
+    const trace = (arr, y, color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+      for (let t = 0; t < upto; t++) (t ? ctx.lineTo : ctx.moveTo).call(ctx, x(t), y(arr[t]));
       ctx.stroke();
     };
-    line(sim.sp, C.gold);
-    line(sim.sm, C.blue);
-    ctx.fillStyle = C.gold; ctx.fillText('S+', W - padR - 40, bot0 + 12);
-    ctx.fillStyle = C.blue; ctx.fillText('S−', W - padR - 20, bot0 + 12);
+    trace(sim.bias, yTop, C.ink, 1.5);
+    trace(sim.sm, yBot, C.ink2, 1);
+    trace(sim.sp, yBot, C.ink, 1.5);
+    ctx.fillStyle = C.ink; ctx.fillText('S+', right - 40, bot0 + 10);
+    ctx.fillStyle = C.ink2; ctx.fillText('S−', right - 20, bot0 + 10);
 
-    // alarm
+    // alarm: one hairline and one dot
     if (sim.alarmAt >= 0 && sim.alarmAt < upto) {
-      const ax = x(sim.alarmAt);
-      ctx.strokeStyle = C.fail; ctx.lineWidth = 2;
+      const ax = Math.round(x(sim.alarmAt)) + 0.5;
+      ctx.strokeStyle = C.fail; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(ax, top0); ctx.lineTo(ax, bot0 + botH); ctx.stroke();
       ctx.fillStyle = C.fail;
-      const label = `ALARM ${sim.dir > 0 ? '+1' : '−1'} @ ${(sim.alarmAt / HZ).toFixed(1)}s`;
+      ctx.beginPath(); ctx.arc(ax, yBot(p.h), 3, 0, Math.PI * 2); ctx.fill();
+      const label = `alarm ${sim.dir > 0 ? '+1' : '−1'} at ${(sim.alarmAt / HZ).toFixed(1)} s`;
       const tw = ctx.measureText(label).width;
-      ctx.fillText(label, Math.min(ax + 5, W - padR - tw - 2), top0 + 24);
+      ctx.fillText(label, Math.min(ax + 6, right - tw - 2), top0 + 22);
     }
   }
 
