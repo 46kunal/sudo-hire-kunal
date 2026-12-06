@@ -131,12 +131,13 @@ export async function initHashChain() {
 
     const head = entries.at(-1).entry_hash;
     const anchorOk = head === anchorHead;
+    anchorBox.classList.toggle('mismatch', !anchorOk);
     anchorBox.replaceChildren(
-      el('b', {}, 'Anchored receipt'), el('br'),
-      'KMS-signed · Object Lock: COMPLIANCE', el('br'),
-      'head = ', short(anchorHead, 28), el('br'),
-      'live head = ', el('span', { class: anchorOk ? 'gold' : '' }, short(head, 28)), ' ', anchorOk ? '✓' : '✗'
-    );
+      el('p', { class: 'anchor-title' }, 'Head receipt ', el('span', {}, '· KMS-signed, Object Lock')),
+      el('dl', {},
+        el('dt', {}, 'Pinned'), el('dd', {}, short(anchorHead, 40)),
+        el('dt', {}, 'Computed'), el('dd', { class: 'computed' }, short(head, 40))));
+    list.classList.toggle('rewritten', firstBad < 0 && !anchorOk);
 
     verdict.className = 'hc-verdict';
     if (firstBad >= 0) {
