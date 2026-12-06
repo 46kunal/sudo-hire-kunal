@@ -22,5 +22,17 @@
     },
     "previous_hash": "182f558c0f240af674b814c5eaafd125b2fcdaafe48cceba3ca78eb03d0e7729",
     "entry_hash": "cefa6e06cddacc2443c7dc0812943ad917660120bf43e574ac5d725ee46c0242"
+  },
+  {
+    "id": "68d4b2bd-7378-44ac-9647-683f2b579d13",
+    "timestamp": "2026-12-06T11:23:59+00:00",
+    "event_type": "site.updated",
+    "details": {
+      "files": 23,
+      "message": "Redesign: editorial monograph with a lab bench",
+      "site_digest": "56ac36f62e8cdbc0d9ad2b9a342c61c953384cae1a289218b6c64e499a1df0c8"
+    },
+    "previous_hash": "cefa6e06cddacc2443c7dc0812943ad917660120bf43e574ac5d725ee46c0242",
+    "entry_hash": "4f0ef1d89d3777a9b7b0ab8884983a987a0bdcac8bc672acdcf15f4019468aaa"
   }
 ]
