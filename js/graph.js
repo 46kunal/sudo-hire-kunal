@@ -211,25 +211,56 @@ export function initGraph() {
       ...[['arrow', ''], ['arrow-hot', 'hot'], ['arrow-path', 'path']].map(([id]) =>
         sv('marker', { id, class: id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' },
           sv('path', { d: 'M 0 0 L 10 5 L 0 10 z' }))));
-    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': current === 'skills' ? 'Skills and projects graph' : 'Lab network attack graph' }, defs);
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: current === 'aegis' ? 'g-aegis' : 'g-skills', role: 'group', 'aria-label': current === 'skills' ? 'Skills and projects graph' : 'Lab network attack graph' }, defs);
 
     if (current === 'aegis') {
       for (const z of ZONES) {
-        svg.append(sv('rect', { x: z.x, y: 30, width: z.w, height: H - 46, rx: 10, class: 'g-zone' }));
+        svg.append(sv('rect', { x: z.x, y: 30, width: z.w, height: H - 46, rx: 2, class: 'g-zone' }));
         svg.append(sv('text', { x: z.x + 10, y: 22, class: 'g-zone-label' }, z.label));
       }
     }
 
-    const radius = (n) => (n.kind === 'project' ? 14 : n.kind === 'skill' ? 8 : n.kind === 'attacker' ? 15 : 10 + n.risk / 9);
+    // Nodes are hairline boxes sized to their label.
+    const text = (n) => (n.kind === 'asset' ? `${n.label}  ${Math.round(n.risk)}` : n.label);
+    const box = (n) => {
+      const w = text(n).length * (n.kind === 'project' ? 6.9 : 6.4) + 16;
+      return { hw: w / 2, hh: n.kind === 'project' ? 12 : 10 };
+    };
+    // Point where the line from a to b leaves a's box.
+    const exit = (a, b, extra = 0) => {
+      const { hw, hh } = box(a);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const t = Math.min(dx ? (hw + extra) / Math.abs(dx) : Infinity, dy ? (hh + extra) / Math.abs(dy) : Infinity);
+      return [a.x + dx * Math.min(t, 1), a.y + dy * Math.min(t, 1)];
+    };
+    // Boxes are wider than the old circles: push overlapping ones apart.
+    if (!g.boxed) {
+      const PAD = 6;
+      for (let it = 0; it < 80; it++) {
+        let moved = false;
+        for (let i = 0; i < g.nodes.length; i++) for (let j = i + 1; j < g.nodes.length; j++) {
+          const p = g.nodes[i], q = g.nodes[j], bp = box(p), bq = box(q);
+          const ox = bp.hw + bq.hw + PAD - Math.abs(p.x - q.x);
+          const oy = bp.hh + bq.hh + PAD - Math.abs(p.y - q.y);
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          if (oy < ox) { const d = (oy / 2 + 0.5) * (p.y <= q.y ? -1 : 1); p.y += d; q.y -= d; }
+          else { const d = (ox / 2 + 0.5) * (p.x <= q.x ? -1 : 1); p.x += d; q.x -= d; }
+        }
+        for (const n of g.nodes) {
+          const { hw, hh } = box(n);
+          n.x = Math.min(W - hw - 4, Math.max(hw + 4, n.x));
+          n.y = Math.min(H - hh - 4, Math.max(hh + 4, n.y));
+        }
+        if (!moved) break;
+      }
+      g.boxed = true;
+    }
     edgeEls = g.edges.map((e) => {
       const a = byId.get(e.from), b = byId.get(e.to);
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-      const ra = radius(a) + 2, rb = radius(b) + (g.directed ? 5 : 2);
-      const line = sv('line', {
-        x1: a.x + (dx / d) * ra, y1: a.y + (dy / d) * ra,
-        x2: b.x - (dx / d) * rb, y2: b.y - (dy / d) * rb,
-        class: 'g-edge', 'marker-end': g.directed ? 'url(#arrow)' : null,
-      });
+      const [x1, y1] = exit(a, b, 1);
+      const [x2, y2] = exit(b, a, g.directed ? 4 : 1);
+      const line = sv('line', { x1, y1, x2, y2, class: 'g-edge', 'marker-end': g.directed ? 'url(#arrow)' : null });
       if (g.directed) line.append(sv('title', {}, e.rel));
       svg.append(line);
       return { e, line };
@@ -237,13 +268,17 @@ export function initGraph() {
 
     nodeEls = new Map();
     for (const n of g.nodes) {
-      const r = radius(n);
+      const { hw, hh } = box(n);
       const cls = ['g-node', n.kind, n.crit === 'critical' ? 'crown' : ''].join(' ');
       const label = n.kind === 'asset' ? `${n.label}, risk ${Math.round(n.risk)}` : n.label;
       const grp = sv('g', { class: cls, tabindex: '0', role: 'button', 'aria-label': label, transform: `translate(${n.x} ${n.y})` },
-        sv('circle', { r }),
-        sv('text', { y: r + 13, 'text-anchor': 'middle' }, n.label));
-      if (n.kind === 'asset') grp.append(sv('text', { y: 3, 'text-anchor': 'middle', class: 'g-risk' }, String(Math.round(n.risk))));
+        sv('rect', { x: -hw, y: -hh, width: hw * 2, height: hh * 2, rx: 2 }));
+      if (n.kind === 'asset') {
+        grp.append(sv('text', { x: -hw + 8, y: 3.5 }, n.label),
+          sv('text', { x: hw - 8, y: 3.5, 'text-anchor': 'end', class: 'g-risk' }, String(Math.round(n.risk))));
+      } else {
+        grp.append(sv('text', { y: 4, 'text-anchor': 'middle' }, n.label));
+      }
       grp.addEventListener('click', () => select(n.id));
       grp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(n.id); } });
       svg.append(grp);
@@ -258,24 +293,25 @@ export function initGraph() {
   function intro() {
     side.replaceChildren(
       el('h3', {}, 'Skills ↔ projects'),
-      el('p', {}, 'Outlined nodes are projects, the rest are skills. Click one: the map runs a breadth-first search from it and shades everything by how many hops away it is.'),
+      el('p', {}, 'Boxes in sans are projects, the rest are skills. Click one: the map runs a breadth-first search from it, traces what it reaches in gold and dims the rest.'),
       el('p', { class: 'small muted' }, 'Try Python, then ESP32.'));
   }
 
   function paint(dist, pathEdges = null) {
     for (const [id, grp] of nodeEls) {
-      grp.classList.remove('hop0', 'hop1', 'hop2', 'hop3', 'dim');
+      grp.classList.remove('hop0', 'hop1', 'hop2', 'hop3', 'dim', 'on-path');
       if (dist.has(id)) grp.classList.add('hop' + Math.min(dist.get(id), 3));
       else grp.classList.add('dim');
+      if (pathEdges && dist.has(id)) grp.classList.add('on-path');
     }
     const g = graphs[current];
     for (const { e, line } of edgeEls) {
-      line.classList.remove('hot', 'path', 'dim');
+      line.classList.remove('hot', 'near', 'path', 'dim');
       const onPath = pathEdges && pathEdges.includes(e);
       const da = dist.get(e.from), db = dist.get(e.to);
       const hot = da !== undefined && db !== undefined && (g.directed ? db === da + 1 : Math.abs(da - db) === 1);
       if (onPath) line.classList.add('path');
-      else if (hot && !pathEdges) line.classList.add('hot');
+      else if (hot && !pathEdges) line.classList.add('hot', ...(Math.min(da, db) === 0 ? ['near'] : []));
       else line.classList.add('dim');
       if (g.directed) line.setAttribute('marker-end', onPath ? 'url(#arrow-path)' : hot && !pathEdges ? 'url(#arrow-hot)' : 'url(#arrow)');
     }
@@ -302,7 +338,7 @@ export function initGraph() {
         el('p', {}, hop1.join(' · ') || 'nothing'),
         el('h4', {}, n.kind === 'skill' ? 'Related skills (2 hops)' : 'Related projects (2 hops)'),
         el('p', {}, hop2.join(' · ') || 'nothing'),
-        n.href ? el('a', { class: 'btn btn-sm', href: n.href }, 'Read the case file ↑') : null);
+        ...(n.href ? [el('a', { href: n.href }, 'Read the case file')] : []));
       return;
     }
 
