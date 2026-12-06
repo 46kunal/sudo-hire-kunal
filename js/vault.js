@@ -17,13 +17,13 @@ form.addEventListener('submit', async (e) => {
   if ((await sha256hex(guess)) === FLAG_SHA256) {
     document.getElementById('vault-locked').hidden = true;
     document.getElementById('vault-open').hidden = false;
-    document.getElementById('vault-title').textContent = '🔓 Unlocked';
-    console.log('%c🏴 flag captured', 'color:#46c79f;font-weight:700');
+    document.getElementById('vault-title').textContent = 'Unlocked';
+    console.log('%cflag captured', 'color:#4cc38a');
     return;
   }
   tries++;
   msg.textContent = tries < 3
-    ? `✗ access denied (attempt ${tries})`
-    : `✗ access denied (attempt ${tries}). Hint: three parts, format flag{...}. See robots.txt.`;
+    ? `access denied (attempt ${tries})`
+    : `access denied (attempt ${tries}). Hint: three parts, format flag{...}. See robots.txt.`;
   form.flag.select();
 });
