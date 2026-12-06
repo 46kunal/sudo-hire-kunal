@@ -41,7 +41,7 @@ export async function verifyCvFromServer(flip = false) {
   try {
     const bytes = await fetchBytes(PDF);
     if (flip) bytes[Math.floor(bytes.length / 2)] ^= 0x01;
-    return verifyBytes(bytes);
+    return { ...(await verifyBytes(bytes)), size: bytes.length };
   } catch (err) {
     return { ok: false, error: String(err.message || err) };
   }
@@ -49,7 +49,7 @@ export async function verifyCvFromServer(flip = false) {
 
 function show(out, r, label) {
   const box = el('div', { class: 'res ' + (r.ok ? 'ok' : 'bad') },
-    el('b', {}, r.ok ? '✓ Signature valid' : '✗ Verification failed'),
+    el('b', {}, r.ok ? 'Signature valid' : 'Verification failed'),
     label,
     el('dl', {},
       r.sha256 ? [el('dt', {}, 'sha256'), el('dd', {}, r.sha256)] : null,
@@ -59,10 +59,33 @@ function show(out, r, label) {
   out.replaceChildren(box);
 }
 
-export async function initVerifyCv() {
-  const out = $('#cv-out');
-  if (!out) return;
+// The hero receipt: runs once on load, then on demand.
+async function runReceipt(flip) {
+  const status = $('#rc-status');
+  const sha = $('#rc-sha');
+  const time = $('#rc-time');
+  if (!status) return;
+  status.className = 'receipt-status mono';
+  status.textContent = flip ? 'verifying a copy with one bit flipped' : 'verifying';
+  const t0 = performance.now();
+  const r = await verifyCvFromServer(flip);
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+  time.textContent = `${ms} ms`;
+  if (r.size) $('#rc-size').textContent = `${r.size.toLocaleString('en')} bytes`;
+  if (r.sha256) sha.textContent = r.sha256;
+  sha.classList.toggle('changed', flip && !!r.sha256);
+  if (r.ok) {
+    status.classList.add('ok');
+    status.textContent = `signature valid, signed ${r.signedAt}`;
+  } else {
+    status.classList.add('bad');
+    status.textContent = flip
+      ? 'signature invalid: one flipped bit changed the hash'
+      : `could not verify: ${r.error}`;
+  }
+}
 
+export async function initVerifyCv() {
   // Fill in fingerprints and the origin in the OpenSSL snippet.
   for (const code of document.querySelectorAll('pre code')) {
     if (code.textContent.includes('{origin}')) code.textContent = code.textContent.replaceAll('{origin}', location.origin);
@@ -71,15 +94,12 @@ export async function initVerifyCv() {
     .then(({ fingerprint }) => document.querySelectorAll('[data-fp]').forEach((n) => { n.textContent = fingerprint; }))
     .catch(() => document.querySelectorAll('[data-fp]').forEach((n) => { n.textContent = 'not published yet'; }));
 
-  $('#cv-verify').addEventListener('click', async () => {
-    out.textContent = 'verifying…';
-    show(out, await verifyCvFromServer(false), 'The PDF served by this site, checked against my public key.');
-  });
-  $('#cv-flip').addEventListener('click', async () => {
-    out.textContent = 'verifying…';
-    show(out, await verifyCvFromServer(true), 'Same PDF with one bit flipped in the middle. One bit is enough.');
-  });
+  $('#cv-verify')?.addEventListener('click', () => runReceipt(false));
+  $('#cv-flip')?.addEventListener('click', () => runReceipt(true));
+  runReceipt(false);
 
+  const out = $('#cv-out');
+  if (!out) return;
   const drop = $('#cv-drop');
   const file = $('#cv-file');
   const check = async (f) => {
