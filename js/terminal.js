@@ -47,7 +47,7 @@ const FILES = {
     'linkedin  linkedin.com/in/kunal-yawatkar-7465a9329',
     'github    github.com/46kunal',
   ],
-  '.part2': ['🏴 CTF part 2/3 (hex): 6275745f'],
+  '.part2': ['CTF part 2 of 3 (hex): 6275745f'],
 };
 
 const HELP = [
