@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Fallback CSP for hosts that can't set headers. The real one ships as an HTTP header (vercel.json). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'report-sample'; style-src 'self' 'report-sample' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'report-sample'; style-src 'self' 'report-sample'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Kunal Yawatkar · Security engineering</title>
 <meta name="description" content="Kunal Yawatkar builds security systems end to end: signed AI shopping mandates, attack-path scoring, tamper-evident cloud audit logs and self-calibrating IoT sensors.">
 <meta name="theme-color" content="#0b0d14">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/main.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -685,7 +684,7 @@ openssl pkeyutl -verify -pubin -inkey signing-key.pem \
             <tr><td class="mono">Elevation of privilege</td><td>XSS turns the page against its visitors</td><td>Strict CSP with no inline scripts. Page code renders with textContent. The only innerHTML is the box above</td></tr>
           </tbody>
         </table>
-        <p class="small muted">Known gap: fonts load from Google Fonts (stylesheets and font files only, no scripts). Self-hosting them is on the list.</p>
+        <p class="small muted">Fonts are self-hosted (Fraunces, IBM Plex Sans, JetBrains Mono, SIL Open Font License), so the page makes no third-party requests at all.</p>
       </details>
     </div>
 
