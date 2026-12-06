@@ -55,21 +55,21 @@
   </div>
 
   <figure class="receipt" id="receipt" aria-labelledby="rc-title">
-    <div class="receipt-head">
-      <span id="rc-title">My CV, checked by your browser</span>
-      <span class="mono muted" id="rc-time">running</span>
-    </div>
-    <dl class="receipt-rows mono">
-      <dt>file</dt><dd>cv/Kunal_Yawatkar_CV.pdf</dd>
-      <dt>size</dt><dd id="rc-size">-</dd>
-      <dt>sha256</dt><dd id="rc-sha">-</dd>
-      <dt>signature</dt><dd>Ed25519, 64 bytes</dd>
-      <dt>key</dt><dd data-fp>-</dd>
+    <figcaption class="receipt-head">
+      <span id="rc-title">Signature check, run by your browser</span>
+      <span class="mono">Ed25519</span>
+    </figcaption>
+    <dl class="receipt-rows">
+      <div><dt>File</dt><dd class="mono">Kunal_Yawatkar_CV.pdf <span class="rc-size" id="rc-size"></span></dd></div>
+      <div><dt>SHA-256</dt><dd class="mono" id="rc-sha">-</dd></div>
+      <div id="rc-flip-row" hidden><dt>Flipped</dt><dd class="mono" id="rc-flip">-</dd></div>
+      <div><dt>Key fingerprint</dt><dd class="mono" data-fp>-</dd></div>
+      <div><dt>Verified in</dt><dd class="mono" id="rc-time">-</dd></div>
+      <div><dt>Status</dt><dd class="mono rc-status" id="rc-status" role="status">verifying</dd></div>
     </dl>
-    <p class="receipt-status mono" id="rc-status" role="status">verifying</p>
     <div class="receipt-actions">
-      <button class="btn btn-sm" type="button" id="cv-verify">Check again</button>
-      <button class="btn btn-sm" type="button" id="cv-flip">Flip one bit</button>
+      <button class="switch" type="button" id="cv-flip" aria-pressed="false">Flip one bit</button>
+      <button class="switch" type="button" id="cv-verify">Check again</button>
       <a class="receipt-link" href="#verify-cv">How this works</a>
     </div>
   </figure>
@@ -84,9 +84,9 @@
 
 <!-- ============ RECRUITER VIEW ============ -->
 <section class="tldr section" id="tldr" aria-labelledby="tldr-title">
-  <div class="tldr-card">
+  <div class="brief">
     <h2 id="tldr-title">Summary</h2>
-    <div class="tldr-grid">
+    <div class="brief-body">
       <div>
         <h3>Now</h3>
         <ul>
@@ -113,17 +113,13 @@
         <p>Python, C/C++, TypeScript, React, Next.js, FastAPI, PostgreSQL, Redis, AWS, Docker, Linux, Nmap, penetration testing, cloud compliance, LLM APIs and MCP, YOLOv8, OpenCV, ESP32, MQTT</p>
       </div>
     </div>
-    <div class="tldr-cta">
-      <a class="btn btn-primary" href="cv/Kunal_Yawatkar_CV.pdf" download>Download CV</a>
-      <a class="btn" href="mailto:kunal461yawatkar@gmail.com">Email</a>
-      <a class="btn" href="https://www.linkedin.com/in/kunal-yawatkar-7465a9329/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="btn" href="https://github.com/46kunal" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
+    <p class="brief-links"><a href="cv/Kunal_Yawatkar_CV.pdf" download>Download CV</a> · <a href="mailto:kunal461yawatkar@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/kunal-yawatkar-7465a9329/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://github.com/46kunal" target="_blank" rel="noopener noreferrer">GitHub</a></p>
   </div>
 </section>
 
 <!-- ============ CASE FILES ============ -->
 <section class="section" id="cases">
+  <p class="margin mono" aria-hidden="true">01</p>
   <header class="sec-head">
     <h2>Work, written up as incident reports</h2>
     <p class="lede">Each project starts from what could go wrong. Open a tab for the findings, the architecture, the fix or what I took away from it.</p>
@@ -137,12 +133,14 @@
         <dt>Shipped</dt><dd>Nov 2026</dd>
         <dt>Team</dt><dd>3</dd>
         <dt>Stack</dt><dd>Next.js, TypeScript, Postgres, PayPal, MCP</dd>
-        <dt>HEAD</dt><dd><a href="https://github.com/46kunal/MandatePAY" target="_blank" rel="noopener noreferrer">MandatePAY@161bdcc</a></dd>
       </dl>
       <p class="case-links"><a href="https://mandate-pay.vercel.app" target="_blank" rel="noopener noreferrer">Live demo</a><a class="deep" href="#lab" data-lab="lab-t2">Try the cart guard</a></p>
     </aside>
     <div class="case-body">
-      <h3>MandatePay <span class="sub">AI shopping on PayPal that can't overspend</span></h3>
+      <header class="case-head">
+        <h3>MandatePay <span class="sub">AI shopping on PayPal that can't overspend</span></h3>
+        <a class="case-commit mono" href="https://github.com/46kunal/MandatePAY/commit/161bdcc" target="_blank" rel="noopener noreferrer" title="MandatePAY at 161bdcc">161bdcc</a>
+      </header>
       <div class="tabs" role="tablist" aria-label="MandatePay report">
         <button role="tab" type="button" id="mp-t1" aria-controls="mp-p1" aria-selected="true">Summary</button>
         <button role="tab" type="button" id="mp-t2" aria-controls="mp-p2" aria-selected="false" tabindex="-1">Findings</button>
@@ -155,10 +153,10 @@
       </div>
       <div class="tabpanel" role="tabpanel" id="mp-p2" aria-labelledby="mp-t2" hidden>
         <ul class="findings">
-          <li><span class="sev sev-crit">critical</span> An agent with payment access can be talked into overspending by text hidden in product listings.</li>
-          <li><span class="sev sev-high">high</span> Free-text intent can't be audited. Nobody can prove later what the buyer actually authorised.</li>
-          <li><span class="sev sev-high">high</span> Outside agents need product and cart access without the power to pay.</li>
-          <li><span class="sev">medium</span> Dispute triage reads attacker-controlled text.</li>
+          <li class="f-high"><span class="sev">critical</span> An agent with payment access can be talked into overspending by text hidden in product listings.</li>
+          <li class="f-high"><span class="sev">high</span> Free-text intent can't be audited. Nobody can prove later what the buyer actually authorised.</li>
+          <li class="f-high"><span class="sev">high</span> Outside agents need product and cart access without the power to pay.</li>
+          <li class="f-med"><span class="sev">medium</span> Dispute triage reads attacker-controlled text.</li>
         </ul>
       </div>
       <div class="tabpanel" role="tabpanel" id="mp-p3" aria-labelledby="mp-t3" hidden>
@@ -193,12 +191,14 @@
       <dl>
         <dt>Shipped</dt><dd>Aug 2026</dd>
         <dt>Stack</dt><dd>FastAPI, Celery, PostgreSQL, Redis, nmap, networkx, React Flow</dd>
-        <dt>HEAD</dt><dd><a href="https://github.com/46kunal/Aegis-V2" target="_blank" rel="noopener noreferrer">Aegis-V2@79aca76</a></dd>
       </dl>
       <p class="case-links"><a class="deep" href="#map" data-map="aegis">Explore attack paths</a><a class="deep" href="#lab" data-lab="lab-t4">Risk calculator</a></p>
     </aside>
     <div class="case-body">
-      <h3>Aegis V2 <span class="sub">A digital twin of a network, scored by what an attacker could reach</span></h3>
+      <header class="case-head">
+        <h3>Aegis V2 <span class="sub">A digital twin of a network, scored by what an attacker could reach</span></h3>
+        <a class="case-commit mono" href="https://github.com/46kunal/Aegis-V2/commit/79aca76" target="_blank" rel="noopener noreferrer" title="Aegis-V2 at 79aca76">79aca76</a>
+      </header>
       <div class="tabs" role="tablist" aria-label="Aegis report">
         <button role="tab" type="button" id="ae-t1" aria-controls="ae-p1" aria-selected="true">Summary</button>
         <button role="tab" type="button" id="ae-t2" aria-controls="ae-p2" aria-selected="false" tabindex="-1">Findings</button>
@@ -211,10 +211,10 @@
       </div>
       <div class="tabpanel" role="tabpanel" id="ae-p2" aria-labelledby="ae-t2" hidden>
         <ul class="findings">
-          <li><span class="sev sev-high">high</span> CVSS alone ranks an isolated lab box the same as an internet-facing payment server.</li>
-          <li><span class="sev sev-high">high</span> Flat vulnerability lists hide multi-hop paths to critical assets.</li>
-          <li><span class="sev">medium</span> Long nmap jobs hang or die silently and leave stale scan state.</li>
-          <li><span class="sev">medium</span> NVD rate limits throttle enrichment at scale.</li>
+          <li class="f-high"><span class="sev">high</span> CVSS alone ranks an isolated lab box the same as an internet-facing payment server.</li>
+          <li class="f-high"><span class="sev">high</span> Flat vulnerability lists hide multi-hop paths to critical assets.</li>
+          <li class="f-med"><span class="sev">medium</span> Long nmap jobs hang or die silently and leave stale scan state.</li>
+          <li class="f-med"><span class="sev">medium</span> NVD rate limits throttle enrichment at scale.</li>
         </ul>
       </div>
       <div class="tabpanel" role="tabpanel" id="ae-p3" aria-labelledby="ae-t3" hidden>
@@ -247,12 +247,14 @@
       <dl>
         <dt>Shipped</dt><dd>Nov 2026</dd>
         <dt>Stack</dt><dd>Python, Lambda, EventBridge, DynamoDB, KMS, CloudFormation</dd>
-        <dt>HEAD</dt><dd><a href="https://github.com/46kunal/cloud-compliance-guard" target="_blank" rel="noopener noreferrer">cloud-compliance-guard@617e991</a></dd>
       </dl>
       <p class="case-links"><a class="deep" href="#lab" data-lab="lab-t1">Tamper with the log</a></p>
     </aside>
     <div class="case-body">
-      <h3>PolicyGuard <span class="sub">AWS compliance checks that fail closed</span></h3>
+      <header class="case-head">
+        <h3>PolicyGuard <span class="sub">AWS compliance checks that fail closed</span></h3>
+        <a class="case-commit mono" href="https://github.com/46kunal/cloud-compliance-guard/commit/617e991" target="_blank" rel="noopener noreferrer" title="cloud-compliance-guard at 617e991">617e991</a>
+      </header>
       <div class="tabs" role="tablist" aria-label="PolicyGuard report">
         <button role="tab" type="button" id="pg-t1" aria-controls="pg-p1" aria-selected="true">Summary</button>
         <button role="tab" type="button" id="pg-t2" aria-controls="pg-p2" aria-selected="false" tabindex="-1">Findings</button>
@@ -265,10 +267,10 @@
       </div>
       <div class="tabpanel" role="tabpanel" id="pg-p2" aria-labelledby="pg-t2" hidden>
         <ul class="findings">
-          <li><span class="sev sev-crit">critical</span> Public S3 buckets, wildcard IAM and open admin ports are the usual first foothold.</li>
-          <li><span class="sev sev-high">high</span> Auto-remediation that is on by default can break production.</li>
-          <li><span class="sev sev-high">high</span> An audit log the admin can edit is not evidence.</li>
-          <li><span class="sev">medium</span> Indian organisations must also show DPDP and CERT-In compliance, not only CIS.</li>
+          <li class="f-high"><span class="sev">critical</span> Public S3 buckets, wildcard IAM and open admin ports are the usual first foothold.</li>
+          <li class="f-high"><span class="sev">high</span> Auto-remediation that is on by default can break production.</li>
+          <li class="f-high"><span class="sev">high</span> An audit log the admin can edit is not evidence.</li>
+          <li class="f-med"><span class="sev">medium</span> Indian organisations must also show DPDP and CERT-In compliance, not only CIS.</li>
         </ul>
       </div>
       <div class="tabpanel" role="tabpanel" id="pg-p3" aria-labelledby="pg-t3" hidden>
@@ -302,12 +304,14 @@
         <dt>Shipped</dt><dd>Nov 2026</dd>
         <dt>Team</dt><dd>4</dd>
         <dt>Stack</dt><dd>Python, NumPy, C++, ESP32</dd>
-        <dt>HEAD</dt><dd><a href="https://github.com/46kunal/vfm-pump" target="_blank" rel="noopener noreferrer">vfm-pump@8add927</a></dd>
       </dl>
       <p class="case-links"><a class="deep" href="#lab" data-lab="lab-t3">Wear out the pump</a></p>
     </aside>
     <div class="case-body">
-      <h3>Self-calibrating flow meter <span class="sub">Pump flow without a flow sensor, and a model that notices when it's wrong</span></h3>
+      <header class="case-head">
+        <h3>Self-calibrating flow meter <span class="sub">Pump flow without a flow sensor, and a model that notices when it's wrong</span></h3>
+        <a class="case-commit mono" href="https://github.com/46kunal/vfm-pump/commit/8add927" target="_blank" rel="noopener noreferrer" title="vfm-pump at 8add927">8add927</a>
+      </header>
       <div class="tabs" role="tablist" aria-label="Flow meter report">
         <button role="tab" type="button" id="vf-t1" aria-controls="vf-p1" aria-selected="true">Summary</button>
         <button role="tab" type="button" id="vf-t2" aria-controls="vf-p2" aria-selected="false" tabindex="-1">Findings</button>
@@ -320,10 +324,10 @@
       </div>
       <div class="tabpanel" role="tabpanel" id="vf-p2" aria-labelledby="vf-t2" hidden>
         <ul class="findings">
-          <li><span class="sev sev-high">high</span> Pumps wear. A fixed model drifts silently and keeps reporting confident wrong numbers.</li>
-          <li><span class="sev sev-high">high</span> A self-learning system can learn from bad data, so calibration needs a way to unlearn.</li>
-          <li><span class="sev">medium</span> Edge firmware and the reference model can quietly diverge.</li>
-          <li><span class="sev">medium</span> Telemetry consumers break when field shapes change.</li>
+          <li class="f-high"><span class="sev">high</span> Pumps wear. A fixed model drifts silently and keeps reporting confident wrong numbers.</li>
+          <li class="f-high"><span class="sev">high</span> A self-learning system can learn from bad data, so calibration needs a way to unlearn.</li>
+          <li class="f-med"><span class="sev">medium</span> Edge firmware and the reference model can quietly diverge.</li>
+          <li class="f-med"><span class="sev">medium</span> Telemetry consumers break when field shapes change.</li>
         </ul>
       </div>
       <div class="tabpanel" role="tabpanel" id="vf-p3" aria-labelledby="vf-t3" hidden>
@@ -362,6 +366,7 @@
 
 <!-- ============ LAB ============ -->
 <section class="section deep" id="lab">
+  <p class="margin mono" aria-hidden="true">02</p>
   <header class="sec-head">
     <h2>The lab</h2>
     <p class="lede">Each demo runs the same logic as the real project, in your browser. Change the inputs and try to get something past the checks.</p>
@@ -390,8 +395,8 @@
       <div class="hc-grid">
         <ol class="hc-chain" id="hc-chain" aria-live="polite"></ol>
         <aside class="hc-side">
+          <div class="anchor mono" id="hc-anchor"></div>
           <div class="hc-verdict" id="hc-verdict" role="status"></div>
-          <div class="anchor" id="hc-anchor"></div>
           <pre class="code"><code># lambdas/audit_logger/hash_chain.py
 entry_hash = sha256(
   json.dumps(entry, sort_keys=True)
@@ -409,6 +414,7 @@ entry_hash = sha256(
         </div>
       </div>
       <div class="cg-grid">
+        <div class="cg-left">
         <form class="cg-col" id="cg-mandate" novalidate>
           <h4>Buyer mandate</h4>
           <label>Budget (₹)<input type="number" name="budget" min="0" step="1" value="6000"></label>
@@ -464,16 +470,21 @@ entry_hash = sha256(
           </div>
         </form>
 
-        <div class="cg-col cg-result">
-          <h4>Guard decision</h4>
-          <table class="rules mono">
-            <thead><tr><th scope="col">Rule</th><th scope="col">Result</th></tr></thead>
-            <tbody id="cg-rules"></tbody>
-          </table>
-          <div class="llm" id="cg-llm"></div>
-          <div class="verdict" id="cg-verdict" role="status"></div>
-          <button class="btn btn-primary btn-block" type="button" id="cg-approve" disabled>Approve and pay</button>
-          <p class="muted small mono" id="cg-after" aria-live="polite"></p>
+        </div>
+
+        <div class="cg-result">
+          <h4>Mock AI reviewer <span class="muted">advisory</span></h4>
+          <blockquote class="llm" id="cg-llm"></blockquote>
+          <div class="guard">
+            <h4>Fixed-rule guard <span class="muted">decides</span></h4>
+            <div class="verdict" id="cg-verdict" role="status"></div>
+            <table class="rules mono">
+              <thead><tr><th scope="col">Rule</th><th scope="col">Result</th></tr></thead>
+              <tbody id="cg-rules"></tbody>
+            </table>
+            <button class="btn btn-primary btn-block" type="button" id="cg-approve" disabled>Approve and pay</button>
+            <p class="muted small mono" id="cg-after" aria-live="polite"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -542,7 +553,7 @@ alarm = +1 if sp &gt; h else -1 if sm &gt; h else alarm</code></pre>
         </form>
         <div class="rk-out">
           <div class="gauge" id="rk-gauge"></div>
-          <ol class="factors mono" id="rk-factors"></ol>
+          <ol class="breakdown" id="rk-factors" aria-label="Score factors"></ol>
           <pre class="code"><code>score = min(cvss/10 × (1 + 2·epss) × kev × crit × exp
             / 13.5 × 100, 100)</code></pre>
         </div>
@@ -553,6 +564,7 @@ alarm = +1 if sp &gt; h else -1 if sm &gt; h else alarm</code></pre>
 
 <!-- ============ MAP ============ -->
 <section class="section deep" id="map">
+  <p class="margin mono" aria-hidden="true">03</p>
   <header class="sec-head">
     <h2>Attack-path map</h2>
     <p class="lede">Aegis's graph logic on two graphs: my skills and projects, and a small lab network with real risk scores. Click a node to run a breadth-first search from it. On the lab network it also ranks attack chains of up to 5 hops into critical assets.</p>
@@ -576,79 +588,45 @@ alarm = +1 if sp &gt; h else -1 if sm &gt; h else alarm</code></pre>
 
 <!-- ============ RECORD ============ -->
 <section class="section" id="record">
+  <p class="margin mono" aria-hidden="true">04</p>
   <header class="sec-head">
     <h2>Record</h2>
   </header>
-  <div class="record-grid">
-    <ol class="timeline">
-      <li>
-        <p class="tl-date mono">Oct 2026 to now</p>
-        <h3>Intern, SCOI Technologies</h3>
-        <p>AI and IoT product engineering at a firm building AI platforms and connected hardware.</p>
-      </li>
-      <li>
-        <p class="tl-date mono">Sep 2025 to Jun 2026</p>
-        <h3>Technical Co-ordinator, Student Council, VIT Pune</h3>
-        <p>Led 15+ volunteers for technical and cultural fests. Ran a 24-hour hackathon end to end: registrations, judging and participants.</p>
-      </li>
-      <li>
-        <p class="tl-date mono">Dec 2024 to Aug 2025</p>
-        <h3>Technical Volunteer, EPEC, VIT Pune</h3>
-        <p>Planned technical fest events and supported a 24-hour hackathon with venue setup, registrations and participant support.</p>
-      </li>
-      <li>
-        <p class="tl-date mono">Graduating Jun 2028</p>
-        <h3>B.Tech Computer Science, Vishwakarma Institute of Technology</h3>
-        <p>CGPA 8.5 out of 10.</p>
-      </li>
-    </ol>
-    <div class="record-side">
-      <div class="cert">
-        <h3>Patent</h3>
-        <p>IoT system for integrated health, safety and wellness monitoring in smart homes.</p>
-        <p class="mono small muted">South Africa 2026/02024, granted 28 Oct 2026. First-named of 7 inventors. Patentee VIT Pune.</p>
-      </div>
-      <div class="cert">
-        <h3>Certifications</h3>
-        <ul class="plain">
-          <li>Google Cybersecurity Professional Certificate</li>
-          <li>Cisco CCNA (2×)</li>
-          <li>ISC2 Student Member</li>
-        </ul>
-      </div>
-      <div class="cert">
-        <h3>Hackathons</h3>
-        <ul class="plain">
-          <li>2nd place, HackArena 2025, 30+ teams</li>
-          <li>SIH, HackCrypt, Project Morpheus, TECH HORIZON 2.0 (national), PayPal AI Hackathon</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+  <ol class="ledger">
+    <li><p class="ledger-key mono">Oct 2026 to now</p><div><h3>Intern, SCOI Technologies</h3><p>AI and IoT product engineering at a firm building AI platforms and connected hardware.</p></div></li>
+    <li><p class="ledger-key mono">Sep 2025 to Jun 2026</p><div><h3>Technical Co-ordinator, Student Council, VIT Pune</h3><p>Led 15+ volunteers for technical and cultural fests. Ran a 24-hour hackathon end to end: registrations, judging and participants.</p></div></li>
+    <li><p class="ledger-key mono">Dec 2024 to Aug 2025</p><div><h3>Technical Volunteer, EPEC, VIT Pune</h3><p>Planned technical fest events and supported a 24-hour hackathon with venue setup, registrations and participant support.</p></div></li>
+    <li><p class="ledger-key mono">Graduating Jun 2028</p><div><h3>B.Tech Computer Science, Vishwakarma Institute of Technology</h3><p>CGPA 8.5 out of 10.</p></div></li>
+    <li><p class="ledger-key mono">Patent · 28 Oct 2026</p><div><h3>IoT system for integrated health, safety and wellness monitoring in smart homes</h3><p>South Africa 2026/02024, granted. First-named of 7 inventors. Patentee VIT Pune.</p></div></li>
+    <li><p class="ledger-key mono">Certifications</p><div><h3>Google Cybersecurity Professional Certificate · Cisco CCNA (2×) · ISC2 Student Member</h3></div></li>
+    <li><p class="ledger-key mono">Hackathons</p><div><h3>2nd place, HackArena 2025, 30+ teams</h3><p>Also SIH, HackCrypt, Project Morpheus, TECH HORIZON 2.0 (national) and the PayPal AI Hackathon.</p></div></li>
+  </ol>
 </section>
 
 <!-- ============ POSTURE ============ -->
 <section class="section" id="posture">
+  <p class="margin mono" aria-hidden="true">05</p>
   <header class="sec-head">
     <h2>How this site is secured</h2>
     <p class="lede">No trackers, cookies or third-party scripts. The checks below run in your browser against this page.</p>
   </header>
-  <div class="posture-grid">
+  <div class="posture">
 
-    <div class="pcard" id="headers-card">
-      <div class="pcard-head">
-        <h3>Response headers</h3>
-        <span class="grade mono" id="hdr-grade" aria-live="polite">-</span>
+    <div class="pblock" id="headers-card">
+      <div class="pblock-head">
+        <div>
+          <h3>Response headers</h3>
+          <p class="small">Your browser requested this page again and read the headers that came back.</p>
+        </div>
+        <span class="grade" id="hdr-grade" aria-live="polite">-</span>
       </div>
-      <p class="small">Your browser requested this page again and read the headers that came back.</p>
+      <p class="hdr-line mono" id="hdr-line"></p>
       <ul class="checks mono" id="hdr-list"></ul>
       <p class="small muted" id="hdr-note"></p>
     </div>
 
-    <div class="pcard" id="verify-cv">
-      <div class="pcard-head">
-        <h3>Check a copy of my CV</h3>
-      </div>
+    <div class="pblock instrument" id="verify-cv">
+      <h3>Check a copy of my CV</h3>
       <p class="small">The CV on this site is signed with an Ed25519 key, the same scheme MandatePay uses for mandates. If someone forwarded you a copy, drop it here to check it's the one I signed.</p>
       <label class="drop" id="cv-drop">
         <input type="file" id="cv-file" accept="application/pdf,.pdf">
@@ -667,10 +645,8 @@ openssl pkeyutl -verify -pubin -inkey signing-key.pem \
       </details>
     </div>
 
-    <div class="pcard pcard-wide" id="xss-card">
-      <div class="pcard-head">
-        <h3>Try to XSS this page</h3>
-      </div>
+    <div class="pblock instrument" id="xss-card">
+      <h3>Try to XSS this page</h3>
       <p class="small">Whatever you type goes into the page with <code>innerHTML</code>, on purpose. The Content Security Policy is what stops it. Each blocked attempt below is a real <code>securitypolicyviolation</code> event from your browser. Nothing is stored or sent.</p>
       <div class="presets" role="group" aria-label="Payload examples">
         <button type="button" class="chip" data-xss="&lt;img src=x onerror=&quot;alert('xss')&quot;&gt;">img onerror</button>
@@ -695,7 +671,7 @@ openssl pkeyutl -verify -pubin -inkey signing-key.pem \
       </div>
     </div>
 
-    <div class="pcard pcard-wide">
+    <div class="pblock">
       <details>
         <summary><h3 class="inline">Threat model for this site</h3></summary>
         <table class="tm">
@@ -713,8 +689,8 @@ openssl pkeyutl -verify -pubin -inkey signing-key.pem \
       </details>
     </div>
 
-    <div class="pcard pcard-wide" id="buildlog">
-      <div class="pcard-head">
+    <div class="pblock" id="buildlog">
+      <div class="pblock-head">
         <h3>Build log</h3>
         <span class="mono small" id="bl-status" role="status">verifying</span>
       </div>
@@ -726,6 +702,7 @@ openssl pkeyutl -verify -pubin -inkey signing-key.pem \
 
 <!-- ============ CONTACT ============ -->
 <section class="section" id="contact">
+  <p class="margin mono" aria-hidden="true">06</p>
   <div class="contact">
     <h2>Contact</h2>
     <dl class="contact-list">
