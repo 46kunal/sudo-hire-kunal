@@ -46,5 +46,17 @@
     },
     "previous_hash": "4f0ef1d89d3777a9b7b0ab8884983a987a0bdcac8bc672acdcf15f4019468aaa",
     "entry_hash": "7e4179e09a31adee84a60c8913b15775340b4735e5e26fcbb82c509ef4e8c567"
+  },
+  {
+    "id": "da8018f6-1ae9-40e0-9e29-d4df1efa4762",
+    "timestamp": "2026-12-06T11:41:22+00:00",
+    "event_type": "site.updated",
+    "details": {
+      "files": 32,
+      "message": "Simpler guided labs",
+      "site_digest": "d8402bdee2614026d14c768c4b17cfe86859170e7c4b6e5ed1f8587442595b97"
+    },
+    "previous_hash": "7e4179e09a31adee84a60c8913b15775340b4735e5e26fcbb82c509ef4e8c567",
+    "entry_hash": "84315e81887bbd0cc9b29b3f3ad25a442ce92788edcc01fdb0227b7e8d90fa47"
   }
 ]
