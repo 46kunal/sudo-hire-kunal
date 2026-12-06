@@ -66,7 +66,14 @@ function initXss() {
   const empty = () => log.replaceChildren(el('li', { class: 'empty' }, 'No violations yet. Inject something.'));
   empty();
 
+  // The header CSP and the fallback <meta> CSP both report the same block,
+  // so collapse identical reports that arrive together.
+  let lastKey = '', lastAt = 0;
   document.addEventListener('securitypolicyviolation', (e) => {
+    const key = `${e.effectiveDirective}|${e.blockedURI}|${e.sample}`;
+    const now = performance.now();
+    if (key === lastKey && now - lastAt < 250) return;
+    lastKey = key; lastAt = now;
     log.querySelector('.empty')?.remove();
     log.prepend(el('li', {},
       el('b', {}, `BLOCKED · ${e.effectiveDirective || e.violatedDirective}`),
