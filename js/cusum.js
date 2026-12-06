@@ -41,8 +41,9 @@ export function initCusum() {
   const inputs = { wear: $('#cu-wear'), k: $('#cu-k'), h: $('#cu-h') };
   const outs = { wear: $('#cu-wear-o'), k: $('#cu-k-o'), h: $('#cu-h-o') };
   const stats = $('#cu-stats');
+  const outcome = $('#cu-outcome');
   const steps = $$('#cu-pipe li');
-  let seed = 7;
+  let seed = 12; // healthy run stays quiet; slight wear is caught late, bad wear fast
   let sim;
   let anim = null;
 
@@ -93,12 +94,12 @@ export function initCusum() {
     for (const v of [4, 0, -4]) { const ty = Math.round(yTop(v)) + 0.5; ctx.moveTo(padL - 4, ty); ctx.lineTo(padL, ty); }
     ctx.stroke();
     ctx.fillStyle = C.muted;
-    ctx.fillText('residual z', padL + 6, top0 + 10);
-    ctx.fillText('CUSUM S+ / S−', padL + 6, bot0 + 10);
+    ctx.fillText('how far off the estimate is', padL + 6, top0 + 10);
+    ctx.fillText('suspicion building up', padL + 6, bot0 + 10);
     ctx.fillText('+4', 8, yTop(4) + 4);
     ctx.fillText(' 0', 8, yTop(0) + 4);
     ctx.fillText('−4', 8, yTop(-4) + 4);
-    ctx.fillText('h', 22, yBot(p.h) + 4);
+    ctx.fillText('alarm', 4, yBot(p.h) + 4);
     for (let s = 0; s <= 30; s += 5) ctx.fillText(`${s}s`, x(s * HZ) - 8, H - 6);
 
     // zero line, wear onset, threshold
@@ -109,7 +110,7 @@ export function initCusum() {
       ctx.strokeStyle = C.edge;
       ctx.beginPath(); ctx.moveTo(x(ONSET), top0); ctx.lineTo(x(ONSET), bot0 + botH); ctx.stroke();
       ctx.fillStyle = C.muted;
-      ctx.fillText('wear starts', x(ONSET) + 4, top0 + topH - 6);
+      ctx.fillText('wear begins', x(ONSET) + 4, top0 + topH - 6);
     }
     ctx.setLineDash([4, 4]);
     ctx.globalAlpha = 0.7;
@@ -134,8 +135,6 @@ export function initCusum() {
     trace(sim.bias, yTop, C.ink, 1.5);
     trace(sim.sm, yBot, C.ink2, 1);
     trace(sim.sp, yBot, C.ink, 1.5);
-    ctx.fillStyle = C.ink; ctx.fillText('S+', right - 40, bot0 + 10);
-    ctx.fillStyle = C.ink2; ctx.fillText('S−', right - 20, bot0 + 10);
 
     // alarm: one hairline and one dot
     if (sim.alarmAt >= 0 && sim.alarmAt < upto) {
@@ -144,7 +143,7 @@ export function initCusum() {
       ctx.beginPath(); ctx.moveTo(ax, top0); ctx.lineTo(ax, bot0 + botH); ctx.stroke();
       ctx.fillStyle = C.fail;
       ctx.beginPath(); ctx.arc(ax, yBot(p.h), 3, 0, Math.PI * 2); ctx.fill();
-      const label = `alarm ${sim.dir > 0 ? '+1' : '−1'} at ${(sim.alarmAt / HZ).toFixed(1)} s`;
+      const label = `alarm at ${(sim.alarmAt / HZ).toFixed(1)} s`;
       const tw = ctx.measureText(label).width;
       ctx.fillText(label, Math.min(ax + 6, right - tw - 2), top0 + 22);
     }
@@ -169,6 +168,16 @@ export function initCusum() {
         ? ['verdict', 'false alarm: no real drift yet', 'bad']
         : ['delay', `${((a - ONSET) / HZ).toFixed(1)} s after wear began`, 'good']);
     }
+    let tone, text;
+    const secs = (n) => `${(n / HZ).toFixed(1)} seconds`;
+    if (a < 0 && p.wear === 0) { tone = 'good'; text = 'Correct: the pump is fine and the alarm stayed quiet for all 30 seconds.'; }
+    else if (a < 0) { tone = 'bad'; text = 'Missed. The wear was too small to stand out from normal noise in 30 seconds. Try "Badly worn", or make the alarm more sensitive in the technical details.'; }
+    else if (falseAlarm) { tone = 'bad'; text = `False alarm after ${secs(a)}: nothing had changed yet. The software tests the new model before using it, so it would throw it away and keep the old one.`; }
+    else { tone = 'good'; text = `Caught it ${secs(a - ONSET)} after the wear began. The software then retrains its model of the pump, checks the new model is better, and switches to it.`; }
+    outcome.dataset.tone = tone;
+    outcome.textContent = text;
+    $$('[data-wear]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.wear) === Math.round(p.wear * 100))));
+
     stats.replaceChildren(...rows.flatMap(([k, v, cls]) => [el('dt', {}, k), el('dd', { class: cls }, v)]));
 
     steps.forEach((li) => li.classList.remove('on', 'reject'));
@@ -213,6 +222,11 @@ export function initCusum() {
   Object.values(inputs).forEach((i) => i.addEventListener('input', run));
   $('#cu-seed').addEventListener('click', () => { seed = (seed * 7919 + 13) % 100000; run(); });
   $('#cu-play').addEventListener('click', play);
+  $$('[data-wear]').forEach((b) => b.addEventListener('click', () => {
+    inputs.wear.value = b.dataset.wear;
+    run();
+    play();
+  }));
 
   // Canvas has no size while its tab is hidden; redraw when it appears.
   new ResizeObserver(() => { if (!anim) draw(); }).observe(canvas);
