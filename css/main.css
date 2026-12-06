@@ -632,3 +632,4 @@ details[open] summary { margin-bottom: 10px; }
   h1, h2, h3 { color: #000; }
   .tabpanel, .lede, .hero-lede, .timeline p, .tldr-grid ul { color: #222; }
 }
+.g-node.skill circle { stroke: var(--escalate); }
