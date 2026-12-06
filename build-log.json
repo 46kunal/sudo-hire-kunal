@@ -10,5 +10,17 @@
     },
     "previous_hash": "GENESIS",
     "entry_hash": "182f558c0f240af674b814c5eaafd125b2fcdaafe48cceba3ca78eb03d0e7729"
+  },
+  {
+    "id": "01463fed-923b-43b0-94d6-89b3c5db449c",
+    "timestamp": "2026-12-06T10:51:39+00:00",
+    "event_type": "site.updated",
+    "details": {
+      "files": 23,
+      "message": "Redesign: ink and gold, live CV receipt, no template chrome",
+      "site_digest": "ba35f15ab2065124f9cf2b245f3a90f41f046dd804a5f0048a340f119fc99d47"
+    },
+    "previous_hash": "182f558c0f240af674b814c5eaafd125b2fcdaafe48cceba3ca78eb03d0e7729",
+    "entry_hash": "cefa6e06cddacc2443c7dc0812943ad917660120bf43e574ac5d725ee46c0242"
   }
 ]
