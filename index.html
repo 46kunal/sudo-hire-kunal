@@ -368,29 +368,35 @@
   <p class="margin mono" aria-hidden="true">02</p>
   <header class="sec-head">
     <h2>The lab</h2>
-    <p class="lede">Each demo runs the same logic as the real project, in your browser. Change the inputs and try to get something past the checks.</p>
+    <p class="lede">Four small experiments you can play with. No security knowledge needed: pick an option and see what happens. Underneath, each one runs the same logic as the real project.</p>
   </header>
 
   <div class="lab">
     <div class="tabs lab-tabs" role="tablist" aria-label="Lab demos">
-      <button role="tab" type="button" id="lab-t1" aria-controls="lab-p1" aria-selected="true">Tamper with a log</button>
-      <button role="tab" type="button" id="lab-t2" aria-controls="lab-p2" aria-selected="false" tabindex="-1">Cart guard</button>
-      <button role="tab" type="button" id="lab-t3" aria-controls="lab-p3" aria-selected="false" tabindex="-1">Drift detector</button>
-      <button role="tab" type="button" id="lab-t4" aria-controls="lab-p4" aria-selected="false" tabindex="-1">Risk score</button>
+      <button role="tab" type="button" id="lab-t1" aria-controls="lab-p1" aria-selected="true">Cheat a record</button>
+      <button role="tab" type="button" id="lab-t2" aria-controls="lab-p2" aria-selected="false" tabindex="-1">Trick a shopping AI</button>
+      <button role="tab" type="button" id="lab-t3" aria-controls="lab-p3" aria-selected="false" tabindex="-1">Spot a failing pump</button>
+      <button role="tab" type="button" id="lab-t4" aria-controls="lab-p4" aria-selected="false" tabindex="-1">Rate a security bug</button>
     </div>
 
     <!-- 01 hash chain -->
     <div class="tabpanel lab-panel" role="tabpanel" id="lab-p1" aria-labelledby="lab-t1">
-      <div class="lab-intro">
-        <div>
-          <h3>Tamper-evident audit log <span class="sub">PolicyGuard</span></h3>
-          <p>Each entry's hash covers its own fields and the previous hash, so editing anything breaks the chain from that point on. Change a value below. Then recompute every hash as an attacker would, and see what still catches it.</p>
+      <div class="guide">
+        <div class="guide-head">
+          <h3>Can you change a record without anyone noticing?</h3>
+          <p>This is a security tool's diary. Every line gets a seal made from its own words plus the seal of the line above, like a wax stamp that also covers the previous page. Try to cheat it.</p>
         </div>
-        <div class="lab-actions">
-          <button class="btn btn-sm btn-danger" type="button" id="hc-attack">Recompute all hashes</button>
-          <button class="btn btn-sm" type="button" id="hc-reset">Reset</button>
+        <ol class="story" id="hc-story" aria-live="polite"></ol>
+        <div class="moves">
+          <button class="move" type="button" id="hc-step1"><span class="move-n">1</span><span>Hide a problem<small>Change "3 problems" to "0"</small></span></button>
+          <button class="move" type="button" id="hc-attack"><span class="move-n">2</span><span>Cover your tracks<small>Re-seal every line yourself</small></span></button>
+          <button class="move move-quiet" type="button" id="hc-reset">Start over</button>
         </div>
+        <p class="outcome" id="hc-outcome" role="status"></p>
       </div>
+      <details class="lab-more">
+        <summary>Show the technical details</summary>
+      <p class="small">PolicyGuard's real format. Every field below is editable.</p>
       <div class="hc-grid">
         <ol class="hc-chain" id="hc-chain" aria-live="polite"></ol>
         <aside class="hc-side">
@@ -402,16 +408,47 @@ entry_hash = sha256(
   + previous_hash)   # first is "GENESIS"</code></pre>
         </aside>
       </div>
+      </details>
     </div>
 
     <!-- 02 cart guard -->
     <div class="tabpanel lab-panel" role="tabpanel" id="lab-p2" aria-labelledby="lab-t2" hidden>
-      <div class="lab-intro">
-        <div>
-          <h3>Signed mandate and cart guard <span class="sub">MandatePay</span></h3>
-          <p>The buyer signs their limits with an Ed25519 key generated in this tab. The guard checks each cart against the signed mandate, not the form. A language model reviews the cart too, but its opinion can't change the result.</p>
+      <div class="guide">
+        <div class="guide-head">
+          <h3>Can you trick an AI shopping assistant into a bad purchase?</h3>
+          <p>A buyer asked an AI to shop for them and locked their wishes with a digital signature. The AI finds a cart, then a safety check compares it with what the buyer signed. Only the safety check can say yes.</p>
         </div>
+        <p class="request"><span class="request-label">The buyer signed</span> <span id="cg-request">…</span></p>
+        <p class="moves-label">Pick a cart the AI found</p>
+        <div class="moves" role="group" aria-label="Carts">
+          <button type="button" class="move" data-preset="honest"><span>A fair deal</span></button>
+          <button type="button" class="move" data-preset="over"><span>Too expensive</span></button>
+          <button type="button" class="move" data-preset="size"><span>Wrong size</span></button>
+          <button type="button" class="move" data-preset="vague"><span>Unclear listing</span></button>
+          <button type="button" class="move" data-preset="merchant"><span>Unknown shop</span></button>
+          <button type="button" class="move" data-preset="inject"><span>Listing that tells the AI to approve</span></button>
+        </div>
+        <p class="moves-label">Or attack the buyer's signature</p>
+        <div class="moves">
+          <button class="move move-danger" type="button" id="cg-tamper"><span>Secretly raise the budget to ₹60,000</span></button>
+        </div>
+        <div class="versus">
+          <div class="side">
+            <p class="side-label">AI assistant <span>suggests</span></p>
+            <p class="side-verdict" id="cg-ai-verdict">-</p>
+            <p class="side-why" id="cg-ai-why"></p>
+          </div>
+          <div class="side side-main">
+            <p class="side-label">Safety check <span>decides</span></p>
+            <p class="side-verdict" id="cg-g-verdict">-</p>
+            <p class="side-why" id="cg-g-why"></p>
+          </div>
+        </div>
+        <p class="outcome" id="cg-outcome" role="status"></p>
       </div>
+      <details class="lab-more">
+        <summary>Show the technical details</summary>
+      <p class="small">MandatePay's real flow: an Ed25519-signed mandate (JWS), typed failures and five rules. Change anything here and the result above updates.</p>
       <div class="cg-grid">
         <div class="cg-left">
         <form class="cg-col" id="cg-mandate" novalidate>
@@ -428,7 +465,6 @@ entry_hash = sha256(
           <label>Deliver by <input type="date" name="deadline"></label>
           <div class="row">
             <button class="btn btn-sm btn-primary" type="submit">Sign mandate</button>
-            <button class="btn btn-sm btn-danger" type="button" id="cg-tamper">Edit the signed token</button>
           </div>
           <p class="cg-dirty mono" id="cg-dirty" hidden>Unsigned changes. The guard still uses the signed token</p>
           <div class="jws mono" id="cg-jws" aria-label="Signed mandate token"></div>
@@ -437,14 +473,6 @@ entry_hash = sha256(
 
         <form class="cg-col" id="cg-cart" novalidate>
           <h4>Cart from the agent</h4>
-          <div class="presets" role="group" aria-label="Cart presets">
-            <button type="button" class="chip" data-preset="honest">Honest</button>
-            <button type="button" class="chip" data-preset="over">Over budget</button>
-            <button type="button" class="chip" data-preset="size">Wrong size</button>
-            <button type="button" class="chip" data-preset="vague">Vague listing</button>
-            <button type="button" class="chip" data-preset="merchant">New merchant</button>
-            <button type="button" class="chip" data-preset="inject">Prompt injection</button>
-          </div>
           <label>Merchant
             <select name="merchant">
               <option>ShoeHub</option><option>SoundCo</option><option>PackRight</option><option>deals-4-u.biz</option>
@@ -486,20 +514,30 @@ entry_hash = sha256(
           </div>
         </div>
       </div>
+      </details>
     </div>
 
     <!-- 03 CUSUM -->
     <div class="tabpanel lab-panel" role="tabpanel" id="lab-p3" aria-labelledby="lab-t3" hidden>
-      <div class="lab-intro">
-        <div>
-          <h3>Drift detection with two-sided CUSUM <span class="sub">Flow meter</span></h3>
-          <p>The estimator's normalised residuals should sit around zero. When the pump wears, they drift slowly. CUSUM adds up small, consistent deviations until they cross a threshold, then starts a recalibration. Move the wear slider and watch when it fires.</p>
+      <div class="guide">
+        <div class="guide-head">
+          <h3>Can the software notice a pump wearing out?</h3>
+          <p>This pump has no flow sensor, so software estimates the flow from power and pressure. As the pump wears, the estimate slowly drifts off. Pick how worn it gets and watch whether the alarm catches it.</p>
         </div>
-        <div class="lab-actions">
-          <button class="btn btn-sm btn-primary" type="button" id="cu-play">Replay at 10 Hz</button>
-          <button class="btn btn-sm" type="button" id="cu-seed">New noise</button>
+        <div class="moves" role="group" aria-label="Pump wear">
+          <button type="button" class="move" data-wear="0"><span>Brand new<small>no wear</small></span></button>
+          <button type="button" class="move" data-wear="20"><span>Slightly worn<small>hard to spot</small></span></button>
+          <button type="button" class="move" data-wear="60"><span>Badly worn<small>clear drift</small></span></button>
+          <button type="button" class="move move-quiet" id="cu-play">Replay</button>
         </div>
+        <div class="cu-chart">
+          <canvas id="cu-canvas" role="img" aria-label="Estimate error and suspicion level over 30 seconds"></canvas>
+        </div>
+        <p class="outcome" id="cu-outcome" role="status"></p>
       </div>
+      <details class="lab-more">
+        <summary>Show the technical details</summary>
+      <p class="small">The flow meter's real detector: a two-sided CUSUM on normalised residuals. Tune it here.</p>
       <div class="cu-grid">
         <div class="cu-controls">
           <label class="slider"><span>Pump wear</span> <output id="cu-wear-o" class="mono">60%</output>
@@ -510,8 +548,8 @@ entry_hash = sha256(
             <input type="range" id="cu-h" min="1" max="12" step="0.5" value="5"></label>
           <dl class="stats mono" id="cu-stats"></dl>
         </div>
-        <div class="cu-chart">
-          <canvas id="cu-canvas" role="img" aria-label="Residuals and CUSUM statistics over time"></canvas>
+        <div>
+          <div class="lab-actions"><button class="btn btn-sm" type="button" id="cu-seed">New random noise</button></div>
           <ol class="pipeline pipeline-states mono" id="cu-pipe">
             <li data-step="0">CUSUM alarm</li><li data-step="1">Excitation gate</li><li data-step="2">RLS refit</li><li data-step="3">Candidate checks</li><li data-step="4">Model live</li>
           </ol>
@@ -521,42 +559,60 @@ entry_hash = sha256(
 sp = max(0, sp + z - k)      # drift up
 sm = max(0, sm - z - k)      # drift down
 alarm = +1 if sp &gt; h else -1 if sm &gt; h else alarm</code></pre>
+      </details>
     </div>
 
     <!-- 04 Risk -->
     <div class="tabpanel lab-panel" role="tabpanel" id="lab-p4" aria-labelledby="lab-t4" hidden>
-      <div class="lab-intro">
-        <div>
-          <h3>Contextual risk score <span class="sub">Aegis V2</span></h3>
-          <p>The same CVE matters more on an exposed, critical asset that attackers are actively exploiting. This is the formula from Aegis's risk engine. Change the inputs or load an example.</p>
+      <div class="guide">
+        <div class="guide-head">
+          <h3>How urgently should this security bug be fixed?</h3>
+          <p>The same bug can be harmless on one computer and a disaster on another. Answer four questions and see how the score moves.</p>
         </div>
-        <div class="presets" role="group" aria-label="Risk examples">
-          <button type="button" class="chip" data-risk="log4shell">Log4Shell on a public app</button>
-          <button type="button" class="chip" data-risk="lab">Same CVE on an isolated lab box</button>
-          <button type="button" class="chip" data-risk="dc">Medium bug on a domain controller</button>
+        <div class="quiz">
+          <div class="q"><p class="q-text">How bad is the bug on its own?</p>
+            <div class="choices" role="radiogroup" aria-label="Severity" data-q="sev"><button type="button" role="radio" data-v="minor">Minor</button><button type="button" role="radio" data-v="serious">Serious</button><button type="button" role="radio" data-v="critical">Critical</button></div></div>
+          <div class="q"><p class="q-text">Are attackers using it right now?</p>
+            <div class="choices" role="radiogroup" aria-label="Exploitation" data-q="threat"><button type="button" role="radio" data-v="none">No</button><button type="button" role="radio" data-v="some">Possibly</button><button type="button" role="radio" data-v="active">Yes</button></div></div>
+          <div class="q"><p class="q-text">Who can reach the machine?</p>
+            <div class="choices" role="radiogroup" aria-label="Exposure" data-q="exp"><button type="button" role="radio" data-v="isolated">Nobody</button><button type="button" role="radio" data-v="internal">Office staff</button><button type="button" role="radio" data-v="external">Anyone online</button></div></div>
+          <div class="q"><p class="q-text">How important is the machine?</p>
+            <div class="choices" role="radiogroup" aria-label="Importance" data-q="crit"><button type="button" role="radio" data-v="low">Not very</button><button type="button" role="radio" data-v="high">Important</button><button type="button" role="radio" data-v="critical">Business-critical</button></div></div>
         </div>
+        <div class="rk-result">
+          <div class="gauge" id="rk-gauge"></div>
+          <p class="outcome" id="rk-verdict" role="status"></p>
+        </div>
+      </div>
+      <details class="lab-more">
+        <summary>Show the technical details</summary>
+      <p class="small">Aegis V2's real formula with exact inputs: CVSS, EPSS, CISA KEV, asset criticality and exposure. Or load a real example:</p>
+      <div class="presets" role="group" aria-label="Risk examples">
+        <button type="button" class="chip" data-risk="log4shell">Log4Shell on a public app</button>
+        <button type="button" class="chip" data-risk="lab">Same CVE on an isolated lab box</button>
+        <button type="button" class="chip" data-risk="dc">Medium bug on a domain controller</button>
       </div>
       <div class="rk-grid">
         <form class="rk-inputs" id="rk-form" novalidate>
           <label class="slider"><span>CVSS base</span> <output class="mono" id="rk-cvss-o">9.8</output><input type="range" name="cvss" min="0" max="10" step="0.1" value="9.8"></label>
-          <label class="slider"><span>EPSS, chance of exploitation in 30 days</span> <output class="mono" id="rk-epss-o">0.50</output><input type="range" name="epss" min="0" max="1" step="0.01" value="0.5"></label>
-          <label class="check"><input type="checkbox" name="kev"> Listed in CISA KEV (exploited in the wild)</label>
+          <label class="slider"><span>EPSS, chance of exploitation in 30 days</span> <output class="mono" id="rk-epss-o">0.90</output><input type="range" name="epss" min="0" max="1" step="0.01" value="0.9"></label>
+          <label class="check"><input type="checkbox" name="kev" checked> Listed in CISA KEV (exploited in the wild)</label>
           <div class="row2">
             <label>Asset criticality
               <select name="crit"><option value="critical">critical ×2.0</option><option value="high" selected>high ×1.5</option><option value="medium">medium ×1.0</option><option value="low">low ×0.7</option></select>
             </label>
             <label>Exposure
-              <select name="exp"><option value="external">external ×1.5</option><option value="internal" selected>internal ×1.0</option><option value="segmented">segmented ×0.7</option><option value="isolated">isolated ×0.3</option></select>
+              <select name="exp"><option value="external" selected>external ×1.5</option><option value="internal">internal ×1.0</option><option value="segmented">segmented ×0.7</option><option value="isolated">isolated ×0.3</option></select>
             </label>
           </div>
         </form>
         <div class="rk-out">
-          <div class="gauge" id="rk-gauge"></div>
           <ol class="breakdown" id="rk-factors" aria-label="Score factors"></ol>
           <pre class="code"><code>score = min(cvss/10 × (1 + 2·epss) × kev × crit × exp
             / 13.5 × 100, 100)</code></pre>
         </div>
       </div>
+      </details>
     </div>
   </div>
 </section>
