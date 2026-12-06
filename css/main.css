@@ -223,7 +223,7 @@ main { display: block; }
 .alert.acked .ack { visibility: hidden; }
 .alerts-clear { margin: 0; padding: 12px 16px; font-size: 0.8rem; color: var(--pass); border-top: 1px solid var(--line); }
 .js .alert.arm { opacity: 0; transform: translateX(14px); }
-.alert.in { opacity: 1; transform: none; transition: opacity 0.45s, transform 0.45s; }
+.js .alert.arm.in { opacity: 1; transform: none; transition: opacity 0.45s, transform 0.45s; }
 
 /* ---------- recruiter tl;dr ---------- */
 .tldr { display: none; }
@@ -442,7 +442,8 @@ input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; }
 .g-node.hop3 circle { fill: var(--h3); stroke: var(--h3); }
 .g-node.hop0 text, .g-node.hop1 text, .g-node.hop2 text, .g-node.hop3 text { fill: var(--ink); }
 .g-node.dim circle, .g-node.dim text { opacity: 0.22; }
-.g-risk { font: 700 9px var(--mono); fill: #11192b; pointer-events: none; }
+.g-risk { font: 700 9px var(--mono); fill: var(--ink); pointer-events: none; }
+.g-node.hop0 .g-risk, .g-node.hop1 .g-risk, .g-node.hop2 .g-risk, .g-node.hop3 .g-risk { fill: #11192b; }
 .arrow path { fill: var(--line-2); }
 .arrow-hot path { fill: var(--gold); }
 .arrow-path path { fill: var(--crit); }
