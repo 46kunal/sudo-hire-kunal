@@ -1,0 +1,11 @@
+# Hello, crawler. And hello, human who reads robots.txt. You're my kind of person.
+#
+# CTF: a flag is hidden on this site in 3 parts.
+#   part 1 is in the page source
+#   part 2 is a dotfile you can reach from the terminal (press ` on the homepage)
+#   part 3 talks to developers (open the browser console)
+# Put them together and submit at /vault/
+
+User-agent: *
+Allow: /
+Disallow: /vault/

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<title>Vault · kunal@sec</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/main.css">
+<script type="module" src="../js/vault.js"></script>
+</head>
+<body>
+<main class="page-center">
+  <div class="panel vault">
+    <p class="eyebrow mono">/vault · restricted</p>
+    <h1 class="mono" id="vault-title">🔒 Locked</h1>
+    <div id="vault-locked">
+      <p>You followed robots.txt here. Now bring the flag.</p>
+      <form id="vault-form" autocomplete="off">
+        <label class="mono small" for="flag">flag</label>
+        <input id="flag" name="flag" type="text" placeholder="flag{...}" spellcheck="false" autocapitalize="off">
+        <button class="btn btn-gold" type="submit">Submit</button>
+      </form>
+      <p class="denied" id="vault-msg" role="status"></p>
+      <p class="small muted mono">The check is a SHA-256 compare done in your browser. Yes, you can read the hash in the source. Reversing it is the hard part.</p>
+    </div>
+    <div id="vault-open" hidden>
+      <p class="stamp">ACCESS GRANTED</p>
+      <p>Nice work. You read the source, the terminal and the console. That's three different places, which is how real recon works.</p>
+      <p>Email me with the subject <code>flag captured</code> and tell me how you found each part.</p>
+      <p><a class="btn btn-gold" href="mailto:kunal461yawatkar@gmail.com?subject=flag%20captured">Email Kunal</a></p>
+    </div>
+    <p class="small"><a href="../">← back to the portfolio</a></p>
+  </div>
+</main>
+</body>
+</html>
