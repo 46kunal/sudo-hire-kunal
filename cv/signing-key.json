@@ -1,0 +1,10 @@
+{
+  "kty": "OKP",
+  "crv": "Ed25519",
+  "x": "oJ6a9BiZM9PNqLJ26i4ch6QMfkrH4el1wcBzoP2nyiA",
+  "alg": "EdDSA",
+  "fingerprint": "1f08ced2d04e520ca662188d8cde151d913ed7897d49a4dd720ef291c76a6381",
+  "file": "Kunal_Yawatkar_CV.pdf",
+  "sha256": "40cbf3d286cdf757b12356b615da2abe602e3edd25a7c518e2dd15abb3821ea6",
+  "signed_at": "2026-12-06"
+}
