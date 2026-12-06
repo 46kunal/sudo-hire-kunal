@@ -1,4 +1,4 @@
-// Lab 01: tamper-evident audit log, same format as PolicyGuard's
+// Lab 01: tamper-evident audit log, same format as PolicyGuard’s
 // lambdas/audit_logger/hash_chain.py:
 //   entry_hash = sha256(json.dumps(entry_without_hash, sort_keys=True) + previous_hash)
 import { $, el, sha256hex, pyJsonDumps, short } from './util.js';
@@ -51,6 +51,27 @@ async function buildSeed() {
   return entries;
 }
 
+// Plain-English version of each entry, with edited values marked.
+function sentence(e, seed) {
+  const d = e.details, o = seed.details;
+  const v = (k, fmt = String) => (String(d[k]) === String(o[k]) ? fmt(d[k]) : el('mark', {}, fmt(d[k])));
+  switch (e.event_type) {
+    case 'scan.completed': return ['Checked the ', v('account'), ' cloud account: ', v('findings'), ' problems found'];
+    case 'finding.raised': return ['Problem: ', v('resource'), ' is open to the public'];
+    case 'remediation.dry_run': return ['Fix for the open storage prepared, ', v('applied', (x) => (String(x) === 'true' ? 'and applied' : 'not applied yet'))];
+    case 'remediation.applied': return ['Firewall fixed on ', v('resource')];
+    case 'alert.sent': return ['Security team alerted about ', v('findings'), ' problems'];
+    default: return [e.event_type];
+  }
+}
+
+const STORY_STATUS = {
+  ok: ['seal matches', 'ok'],
+  tampered: ['seal broken', 'bad'],
+  link: ['seal broken', 'bad'],
+  downstream: ['can’t be trusted', 'bad'],
+};
+
 const STATUS_LABEL = {
   ok: ['verified', 'pill-pass'],
   tampered: ['hash mismatch', 'pill-fail'],
@@ -63,8 +84,14 @@ export async function initHashChain() {
   if (!list) return;
   const verdict = $('#hc-verdict');
   const anchorBox = $('#hc-anchor');
+  const story = $('#hc-story');
+  const outcome = $('#hc-outcome');
+  const step1 = $('#hc-step1');
+  const step2 = $('#hc-attack');
+  let seed = [];
 
   let entries = await buildSeed();
+  seed = structuredClone(entries);
   let anchorHead = entries.at(-1).entry_hash;
   let rewritten = false;
   let refs = [];
@@ -153,6 +180,33 @@ export async function initHashChain() {
       verdict.replaceChildren(el('strong', {}, 'Chain intact'),
         rewritten ? 'You recomputed an unmodified chain, so nothing changed.' : 'All 5 entries verify and the head matches the anchored receipt. Now edit any field.');
     }
+
+    // plain view
+    story.replaceChildren(...entries.map((e, i) => {
+      const [label, tone] = STORY_STATUS[res[i].status];
+      return el('li', { class: 'story-line ' + tone },
+        el('span', { class: 'story-text' }, ...sentence(e, seed[i])),
+        el('span', { class: 'seal mono' }, `seal ${e.entry_hash.slice(0, 6)}`, el('b', {}, label)));
+    }));
+    const changed = entries.some((e, i) => JSON.stringify(e.details) !== JSON.stringify(seed[i].details));
+    let tone, text;
+    if (firstBad >= 0) {
+      tone = 'bad';
+      text = `Caught. Line ${firstBad + 1} no longer matches its seal, and because every seal includes the one above it, all the lines after it can’t be trusted either. Now try step 2.`;
+    } else if (!anchorOk) {
+      tone = 'bad';
+      text = 'Still caught. Every seal looks right now, but a copy of the last seal was locked away when the diary was written, somewhere you can’t edit. It no longer matches. That locked copy is why this works.';
+    } else if (rewritten && !changed) {
+      tone = 'neutral';
+      text = 'You re-sealed a diary you hadn’t changed, so the seals came out exactly the same. Try step 1 first.';
+    } else {
+      tone = 'neutral';
+      text = 'Every seal matches. Start with step 1, or edit any value in the technical details below.';
+    }
+    outcome.dataset.tone = tone;
+    outcome.textContent = text;
+    step1.disabled = changed;
+    step2.disabled = !(changed || firstBad >= 0) || (firstBad < 0 && !anchorOk);
   }
 
   $('#hc-attack').addEventListener('click', async () => {
@@ -167,8 +221,16 @@ export async function initHashChain() {
     refresh();
   });
 
+  step1.addEventListener('click', () => {
+    entries[0].details.findings = 0;
+    rewritten = false;
+    render();
+    refresh();
+  });
+
   $('#hc-reset').addEventListener('click', async () => {
     entries = await buildSeed();
+    seed = structuredClone(entries);
     anchorHead = entries.at(-1).entry_hash;
     rewritten = false;
     render();
