@@ -1,22 +1,59 @@
 # sudo hire kunal
 
-Portfolio site for Kunal Yawatkar. Security engineering, full-stack, AI and IoT.
+Portfolio site for Kunal Yawatkar: security engineering, full-stack, AI and IoT.
 
-**Status: work in progress.** The page markup is in. Styles, scripts and the interactive demos come next.
+Plain HTML, CSS and JavaScript modules. No framework, no build step, no third-party scripts, no cookies.
 
-## What's planned
+## What's on the page
 
-- **Case files.** Each project is written up as an incident report: summary, findings, architecture, remediation, lessons.
-- **The lab.** Four in-browser demos built on the real project logic:
-  - Tamper with a SHA-256 hash-chained audit log (PolicyGuard)
-  - Sign a mandate with Ed25519 and run it through a deterministic cart guard (MandatePay)
-  - Wear out a pump and watch a two-sided CUSUM detector fire (virtual flow meter)
-  - Contextual risk scoring with CVSS, EPSS, KEV, criticality and exposure (Aegis V2)
-- **Attack-path map.** BFS blast radius on a skills graph and on a small lab network.
-- **Site security posture.** A header self-audit, a signed CV you can verify in the browser, an XSS sandbox protected by the page's CSP, and a hash-chained build log.
-- **Terminal mode.** Press `` ` ``. Recruiter mode turns it all off.
-- **A CTF flag** in three parts.
+- **Case files.** Four projects (MandatePay, Aegis V2, PolicyGuard, the virtual flow meter) written up as incident reports: summary, findings, architecture, remediation, lessons.
+- **The lab.** Four demos that run the real project logic in the browser:
+  - Tamper with a SHA-256 hash-chained audit log, then try to hide it (PolicyGuard's `hash_chain.py` format, byte for byte)
+  - Sign a mandate with Ed25519 and run carts through a deterministic guard, including a prompt-injection case (MandatePay)
+  - Wear out a pump and watch a two-sided CUSUM fire (`vfm/slowloop.py`)
+  - Contextual risk score from CVSS, EPSS, KEV, criticality and exposure (Aegis `risk_engine.py`)
+- **Attack-path map.** BFS blast radius on a skills graph and on a small lab network, with ranked attack chains up to 5 hops.
+- **Site security posture.** A header self-audit your browser runs on the live response, a signed CV you can verify, an XSS sandbox guarded by the page's CSP, a STRIDE threat model and a hash-chained build log.
+- **Terminal mode** (press `` ` ``), **Recruiter mode** (plain one-page view, or link to `/?recruiter`) and a **three-part CTF**.
 
-## Stack
+## Run it locally
 
-Plain HTML, CSS and JavaScript modules. No framework, no build step, no third-party scripts. Built to deploy on Vercel so it can send strict security headers.
+```sh
+node tools/serve.mjs
+```
+
+Open http://localhost:8080. The local server sends the same security headers as `vercel.json`, so the header audit shows the real grade.
+
+## Deploy
+
+Import this repo into Vercel. `vercel.json` sets the CSP, HSTS and other headers. GitHub Pages works too, but it can't send custom headers, so the page falls back to its `<meta>` CSP and the audit grade drops.
+
+## Update the CV
+
+```sh
+node tools/sign-cv.mjs path/to/new-cv.pdf
+node tools/log-build.mjs "Update CV"
+```
+
+The private key is created on first run in `.keys/`, which is git-ignored and vercel-ignored. Back it up. Publish the key fingerprint on your GitHub profile README so visitors can check the key through a second channel.
+
+## Log a site update
+
+```sh
+node tools/log-build.mjs "what changed"
+```
+
+Each entry hashes the previous one plus a digest of every published file. The page re-verifies the chain on every visit. The format matches PolicyGuard, so its Python `verify_chain()` accepts `build-log.json` as is.
+
+## Layout
+
+```
+index.html            the page
+css/main.css          all styles (no inline styles: the CSP forbids them)
+js/                   one module per feature, loaded independently
+cv/                   signed CV, detached signature, public key
+vault/                CTF flag check
+.well-known/          security.txt
+tools/                local server, CV signer, build logger
+vercel.json           security headers
+```
