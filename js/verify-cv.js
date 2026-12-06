@@ -40,8 +40,14 @@ export async function verifyBytes(bytes) {
 export async function verifyCvFromServer(flip = false) {
   try {
     const bytes = await fetchBytes(PDF);
-    if (flip) bytes[Math.floor(bytes.length / 2)] ^= 0x01;
-    return { ...(await verifyBytes(bytes)), size: bytes.length };
+    let flipped = null;
+    if (flip) {
+      const at = Math.floor(bytes.length / 2);
+      const before = bytes[at];
+      bytes[at] ^= 0x01;
+      flipped = { at, before, after: bytes[at] };
+    }
+    return { ...(await verifyBytes(bytes)), size: bytes.length, flipped };
   } catch (err) {
     return { ok: false, error: String(err.message || err) };
   }
@@ -60,28 +66,41 @@ function show(out, r, label) {
 }
 
 // The hero receipt: runs once on load, then on demand.
+const hex2 = (n) => n.toString(16).padStart(2, '0');
+
+function flippedByte({ at, before, after }) {
+  // Show the byte before and after, with only the changed hex digit marked.
+  const b = hex2(before), a = hex2(after);
+  const digits = [...a].map((c, i) => (c === b[i] ? c : el('span', { class: 'bit' }, c)));
+  return [`byte ${at.toLocaleString('en')} · 0x${b} → 0x`, ...digits];
+}
+
 async function runReceipt(flip) {
   const status = $('#rc-status');
-  const sha = $('#rc-sha');
-  const time = $('#rc-time');
   if (!status) return;
-  status.className = 'receipt-status mono';
-  status.textContent = flip ? 'verifying a copy with one bit flipped' : 'verifying';
+  const sha = $('#rc-sha');
+  const flipRow = $('#rc-flip-row');
+  $('#cv-flip')?.setAttribute('aria-pressed', String(flip));
+  status.className = 'mono rc-status';
+  status.textContent = 'verifying';
   const t0 = performance.now();
   const r = await verifyCvFromServer(flip);
   const ms = Math.max(1, Math.round(performance.now() - t0));
-  time.textContent = `${ms} ms`;
-  if (r.size) $('#rc-size').textContent = `${r.size.toLocaleString('en')} bytes`;
+  $('#rc-time').textContent = `${ms} ms`;
+  if (r.size) $('#rc-size').textContent = `· ${r.size.toLocaleString('en')} B`;
   if (r.sha256) sha.textContent = r.sha256;
-  sha.classList.toggle('changed', flip && !!r.sha256);
+  sha.classList.toggle('changed', !!r.flipped);
+  flipRow.hidden = !r.flipped;
+  if (r.flipped) $('#rc-flip').replaceChildren(...flippedByte(r.flipped));
   if (r.ok) {
     status.classList.add('ok');
-    status.textContent = `signature valid, signed ${r.signedAt}`;
+    status.textContent = `Valid · signed ${r.signedAt}`;
+  } else if (r.flipped && r.sha256) {
+    status.classList.add('bad');
+    status.replaceChildren(el('s', {}, 'Valid'), 'Signature mismatch');
   } else {
     status.classList.add('bad');
-    status.textContent = flip
-      ? 'signature invalid: one flipped bit changed the hash'
-      : `could not verify: ${r.error}`;
+    status.textContent = `Could not verify: ${r.error}`;
   }
 }
 
