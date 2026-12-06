@@ -1,0 +1,14 @@
+[
+  {
+    "id": "e03921d9-c95e-4aae-9e08-6f93eff1e0f5",
+    "timestamp": "2026-12-06T10:27:49+00:00",
+    "event_type": "site.created",
+    "details": {
+      "files": 23,
+      "message": "Site v1: case files, lab demos, attack-path map, terminal, CTF, signed CV",
+      "site_digest": "fe716f41446665ca57371e85df65a53c26915327bc5070e5883b780fd35f8a74"
+    },
+    "previous_hash": "GENESIS",
+    "entry_hash": "182f558c0f240af674b814c5eaafd125b2fcdaafe48cceba3ca78eb03d0e7729"
+  }
+]
