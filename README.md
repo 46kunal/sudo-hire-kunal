@@ -57,3 +57,7 @@ vault/                CTF flag check
 tools/                local server, CV signer, build logger
 vercel.json           security headers
 ```
+
+## Design notes
+
+The visual pass follows [unslop](https://github.com/heydamir/unslop) by Damir (CC BY 4.0): one neutral ink ramp, a single gold accent taken from the CV, weights 400 to 500, sentence case, one easing curve and a single entrance on load.
