@@ -34,5 +34,17 @@
     },
     "previous_hash": "cefa6e06cddacc2443c7dc0812943ad917660120bf43e574ac5d725ee46c0242",
     "entry_hash": "4f0ef1d89d3777a9b7b0ab8884983a987a0bdcac8bc672acdcf15f4019468aaa"
+  },
+  {
+    "id": "511411a6-b127-420b-9bf8-10cb00851a57",
+    "timestamp": "2026-12-06T11:30:15+00:00",
+    "event_type": "site.updated",
+    "details": {
+      "files": 32,
+      "message": "Self-host fonts, no third-party requests",
+      "site_digest": "a43bb992b0b7d89d8525d9f7bc42442a82019b174d403417b8462d62886d9903"
+    },
+    "previous_hash": "4f0ef1d89d3777a9b7b0ab8884983a987a0bdcac8bc672acdcf15f4019468aaa",
+    "entry_hash": "7e4179e09a31adee84a60c8913b15775340b4735e5e26fcbb82c509ef4e8c567"
   }
 ]
