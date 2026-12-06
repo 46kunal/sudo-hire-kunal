@@ -76,7 +76,7 @@ function initXss() {
     lastKey = key; lastAt = now;
     log.querySelector('.empty')?.remove();
     log.prepend(el('li', {},
-      el('b', {}, `BLOCKED · ${e.effectiveDirective || e.violatedDirective}`),
+      el('b', {}, `blocked · ${e.effectiveDirective || e.violatedDirective}`),
       el('span', {}, `blocked: ${e.blockedURI || 'inline'}${e.sample ? ` · sample: ${e.sample.slice(0, 60)}` : ''}`),
       el('span', {}, new Date().toLocaleTimeString())));
   });
@@ -112,7 +112,7 @@ async function buildLog() {
   const res = await verifyChain(entries);
   const allOk = res.every((r) => r.status === 'ok');
   status.textContent = allOk
-    ? `✓ ${entries.length} entries verified · head ${short(entries.at(-1).entry_hash, 12)}`
+    ? `✓ ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} verified · head ${short(entries.at(-1).entry_hash, 12)}`
     : `✗ chain broken at entry #${res.findIndex((r) => r.status !== 'ok') + 1}`;
   status.className = 'mono small ' + (allOk ? 'gold' : '');
   list.replaceChildren(...entries.map((e, i) => {

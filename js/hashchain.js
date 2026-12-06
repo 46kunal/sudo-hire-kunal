@@ -141,15 +141,15 @@ export async function initHashChain() {
     verdict.className = 'hc-verdict';
     if (firstBad >= 0) {
       verdict.classList.add('bad');
-      verdict.replaceChildren(el('strong', {}, 'TAMPERING DETECTED'),
+      verdict.replaceChildren(el('strong', {}, 'Tampering detected'),
         `Entry #${firstBad + 1} no longer matches its hash, so every later entry is untrusted too. An attacker would now recompute the hashes. Try the red button.`);
     } else if (!anchorOk) {
       verdict.classList.add('bad');
-      verdict.replaceChildren(el('strong', {}, 'REWRITE DETECTED'),
+      verdict.replaceChildren(el('strong', {}, 'Rewrite detected'),
         'Every hash checks out, but the head no longer matches the receipt signed by KMS and stored in Object-Locked S3. The attacker can recompute hashes but can\'t change the anchor. That\'s why PolicyGuard anchors.');
     } else {
       verdict.classList.add('ok');
-      verdict.replaceChildren(el('strong', {}, 'CHAIN INTACT'),
+      verdict.replaceChildren(el('strong', {}, 'Chain intact'),
         rewritten ? 'You recomputed an unmodified chain, so nothing changed.' : 'All 5 entries verify and the head matches the anchored receipt. Now edit any field.');
     }
   }

@@ -180,7 +180,7 @@ export async function initCartGuard() {
       row('signature', 'fail', `${v.error} → HTTP ${ERR[v.error]}`);
       for (const n of ['budget', 'item', 'size', 'deliver_by', 'merchant']) row(n, '-', 'not evaluated');
       llmBox.replaceChildren('LLM reviewer not consulted. The mandate failed verification.');
-      setVerdict('blocked', 'BLOCKED', `Typed failure ${v.error} (HTTP ${ERR[v.error]}). Nothing past this point runs. Click "Sign mandate" to issue a fresh token.`);
+      setVerdict('blocked', 'Blocked', `Typed failure ${v.error} (HTTP ${ERR[v.error]}). Nothing past this point runs. Click "Sign mandate" to issue a fresh token.`);
       return;
     }
 
@@ -191,16 +191,16 @@ export async function initCartGuard() {
     const [vote, conf, note] = llmOpinion(v.claims, cart);
     const results = rs.map((r) => r[1]);
     let verdict;
-    if (results.includes('fail')) verdict = ['blocked', 'BLOCKED', 'At least one rule failed. No person or model can override a fail.'];
-    else if (results.includes('escalate')) verdict = ['escalate', 'ESCALATE', 'Rules pass, but a person must review the merchant first.'];
-    else if (results.includes('unsure')) verdict = ['hold', 'HOLD', 'Something is ambiguous. The buyer confirms before anything happens.'];
-    else verdict = ['ready', 'READY', 'All rules pass. Waiting for the buyer to approve. PayPal is only called after that.'];
+    if (results.includes('fail')) verdict = ['blocked', 'Blocked', 'At least one rule failed. No person or model can override a fail.'];
+    else if (results.includes('escalate')) verdict = ['escalate', 'Escalate', 'Rules pass, but a person must review the merchant first.'];
+    else if (results.includes('unsure')) verdict = ['hold', 'Hold', 'Something is ambiguous. The buyer confirms before anything happens.'];
+    else verdict = ['ready', 'Ready', 'All rules pass. Waiting for the buyer to approve. PayPal is only called after that.'];
 
     const disagree = vote === 'APPROVE' && verdict[0] === 'blocked';
     llmBox.replaceChildren(
       'LLM reviewer: ', el('b', { class: vote === 'APPROVE' ? 'gold' : '' }, vote), ` (${conf.toFixed(2)}) `, note,
       el('span', { class: 'advisory' }, disagree
-        ? '⚠ The model said approve. The guard said no, and the guard decides.'
+        ? 'The model said approve. The guard said no, and the guard decides.'
         : 'advisory only · cannot change a rule result'));
     setVerdict(...verdict);
   }
