@@ -23,7 +23,7 @@ const PROJECTS = {
   vfm: { label: 'Flow meter', href: '#case-vfm', skills: ['py', 'cpp', 'esp', 'est', 'test'] },
   threatsense: { label: 'ThreatSense-AI', skills: ['py', 'cv'] },
   aegisir: { label: 'AegisIR', skills: ['py', 'anom', 'mitre', 'llm'] },
-  patent: { label: 'Patent: smart-home IoT', skills: ['esp', 'mqtt', 'cpp'] },
+  patent: { label: 'IoT patent', skills: ['esp', 'mqtt', 'cpp'] },
   smarthome: { label: 'Smart Home Assistant', skills: ['esp', 'mqtt'] },
 };
 
@@ -43,17 +43,27 @@ function buildSkills() {
 
 function forceLayout(nodes, edges) {
   const rng = mulberry32(42);
-  const projects = nodes.filter((n) => n.kind === 'project');
-  nodes.forEach((n) => {
-    const a = rng() * Math.PI * 2;
-    n.x = W / 2 + Math.cos(a) * 230; n.y = H / 2 + Math.sin(a) * 190; n.vx = 0; n.vy = 0;
-  });
-  projects.forEach((n, i) => {
-    const a = (i / projects.length) * Math.PI * 2;
-    n.x = W / 2 + Math.cos(a) * 170; n.y = H / 2 + Math.sin(a) * 130;
-  });
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const ITER = 500;
+  // Projects on an ellipse, ordered so projects that share skills sit together.
+  const ORDER = ['mandatepay', 'policyguard', 'aegis', 'aegisir', 'threatsense', 'vfm', 'patent', 'smarthome'];
+  ORDER.forEach((id, i) => {
+    const n = byId.get(id);
+    const a = (i / ORDER.length) * Math.PI * 2 - Math.PI / 2;
+    n.x = W / 2 + Math.cos(a) * 200; n.y = H / 2 + Math.sin(a) * 150;
+  });
+  // Each skill starts at the centroid of its projects, pushed outward if it
+  // belongs to only one, so it lands next to the work that uses it.
+  for (const n of nodes) {
+    n.vx = 0; n.vy = 0;
+    if (n.kind !== 'skill') continue;
+    const ps = edges.filter((e) => e.to === n.id).map((e) => byId.get(e.from));
+    const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length;
+    const cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
+    const push = ps.length === 1 ? 1.45 : ps.length === 2 ? 1.0 : 0.45;
+    n.x = W / 2 + (cx - W / 2) * push + (rng() - 0.5) * 30;
+    n.y = H / 2 + (cy - H / 2) * push + (rng() - 0.5) * 30;
+  }
+  const ITER = 300;
   for (let it = 0; it < ITER; it++) {
     const alpha = 1 - it / ITER;
     for (let i = 0; i < nodes.length; i++) {
@@ -62,7 +72,7 @@ function forceLayout(nodes, edges) {
         let dx = a.x - b.x, dy = a.y - b.y;
         const d2 = Math.max(dx * dx + dy * dy, 25);
         const d = Math.sqrt(d2);
-        const f = 3200 / d2;
+        const f = 2600 / d2;
         dx /= d; dy /= d;
         a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f;
       }
@@ -71,15 +81,15 @@ function forceLayout(nodes, edges) {
       const a = byId.get(e.from), b = byId.get(e.to);
       const dx = b.x - a.x, dy = b.y - a.y;
       const d = Math.hypot(dx, dy) || 1;
-      const f = (d - 105) * 0.03;
-      a.vx += (dx / d) * f; a.vy += (dy / d) * f; b.vx -= (dx / d) * f; b.vy -= (dy / d) * f;
+      const f = (d - 90) * 0.012;
+      // Projects are anchored: only skills move along edges.
+      b.vx -= (dx / d) * f; b.vy -= (dy / d) * f;
     }
     for (const n of nodes) {
-      n.vx += (W / 2 - n.x) * 0.003;
-      n.vy += (H / 2 - n.y) * 0.005;
-      n.x = clamp(n.x + n.vx * alpha * 0.6, 70, W - 70);
-      n.y = clamp(n.y + n.vy * alpha * 0.6, 28, H - 34);
-      n.vx *= 0.55; n.vy *= 0.55;
+      if (n.kind === 'project') continue;
+      n.x = clamp(n.x + n.vx * alpha, 70, W - 70);
+      n.y = clamp(n.y + n.vy * alpha, 28, H - 34);
+      n.vx *= 0.5; n.vy *= 0.5;
     }
   }
 }
