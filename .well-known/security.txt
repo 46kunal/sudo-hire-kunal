@@ -1,0 +1,9 @@
+# Found a vulnerability in this site? Thank you. Please tell me first.
+# I'll reply within 72 hours. This is a personal site with no bounty,
+# but you'll get credit in the build log if you want it.
+
+Contact: mailto:kunal461yawatkar@gmail.com
+Expires: 2027-11-30T23:59:59.000Z
+Preferred-Languages: en
+# Add once the site has its own domain:
+# Canonical: https://<your-domain>/.well-known/security.txt
