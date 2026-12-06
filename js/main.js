@@ -5,10 +5,10 @@ document.documentElement.classList.add('js');
 // ---------------------------------------------------------------- console
 console.log(
   '%c kunal@sec:~$ %c hello, fellow source reader.',
-  'background:#d6a84e;color:#0a1222;font-weight:700;padding:2px 6px;border-radius:3px',
-  'color:#d6a84e'
+  'color:#a3a9b8',
+  'color:#eef0f5'
 );
-console.log('%c🏴 CTF part 3/3 (rot13): irevsl}', 'color:#8ea8ff;font-weight:600');
+console.log('%cCTF part 3 of 3 (rot13): irevsl}', 'color:#d6a84e');
 console.log('Got all three? Submit the flag at /vault/ and email me how you found it.');
 
 // ---------------------------------------------------------------- tabs
@@ -75,45 +75,7 @@ function initRecruiter() {
   $('#recruiter-toggle').addEventListener('click', toggleRecruiter);
 }
 
-// ---------------------------------------------------------------- alert feed
-function initAlerts() {
-  const items = $$('#alert-list .alert');
-  const count = $('#alert-count');
-  const clear = $('#alerts-clear');
-  const update = () => {
-    const open = items.filter((li) => !li.classList.contains('acked')).length;
-    count.textContent = open ? `${open} open` : '0 open';
-    clear.hidden = open > 0;
-  };
-  for (const li of items) {
-    li.querySelector('.ack').addEventListener('click', () => {
-      li.classList.add('acked');
-      update();
-    });
-  }
-  if (!reducedMotion()) {
-    items.forEach((li, i) => {
-      li.classList.add('arm');
-      setTimeout(() => li.classList.add('in'), 250 + i * 160);
-    });
-  }
-}
-
-// ---------------------------------------------------------------- reveal + nav
-function initReveal() {
-  const els = $$('.reveal');
-  if (!('IntersectionObserver' in window) || reducedMotion()) {
-    els.forEach((e) => e.classList.add('in'));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-    }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  els.forEach((e) => io.observe(e));
-}
-
+// ---------------------------------------------------------------- nav
 function initNav() {
   const links = $$('.nav a');
   const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
@@ -146,8 +108,6 @@ const modules = [
 function boot() {
   initTabs();
   initRecruiter();
-  initAlerts();
-  initReveal();
   initNav();
   for (const [path, fn] of modules) {
     import(path)
