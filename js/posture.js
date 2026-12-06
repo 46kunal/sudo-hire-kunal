@@ -41,13 +41,18 @@ async function auditHeaders() {
     const v = all.get(c.h);
     const ok = c.test(v, all);
     if (ok && c.core) core++;
+    const shown = v ? short(v, 90) : c.h === 'x-frame-options' && ok ? '(via CSP frame-ancestors)' : '(missing)';
     return el('li', {},
-      el('span', { class: ok ? 'ok' : 'no' }, ok ? '✓' : '✗'),
-      el('span', {}, c.name, el('span', { class: 'val' }, v ? short(v, 90) : c.h === 'x-frame-options' && ok ? 'via CSP frame-ancestors' : 'missing')));
+      el('span', {}, el('span', { class: 'key' }, `${c.h}: `), el('span', { class: 'val' }, shown)),
+      el('span', { class: 'st ' + (ok ? 'ok' : 'no') }, ok ? 'pass' : 'fail'));
   }));
+  const nav = performance.getEntriesByType('navigation')[0];
+  const proto = { h2: 'HTTP/2', h3: 'HTTP/3', 'http/1.1': 'HTTP/1.1' }[nav?.nextHopProtocol] || 'HTTP/1.1';
+  const line = $('#hdr-line');
+  if (line) line.textContent = `${proto} ${res.status} ${res.statusText || (res.ok ? 'OK' : '')}`.trim();
   const grade = core === 6 ? (strictCsp ? 'A+' : 'A') : ['F', 'F', 'E', 'D', 'C', 'B'][core];
   gradeEl.textContent = grade;
-  gradeEl.className = 'grade mono ' + (grade.startsWith('A') ? 'g-a' : grade === 'B' || grade === 'C' ? 'g-b' : 'g-f');
+  gradeEl.className = 'grade ' + (grade.startsWith('A') ? 'g-a' : grade === 'B' || grade === 'C' ? 'g-b' : 'g-f');
   const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
   const notes = [];
   if (location.protocol !== 'https:') notes.push('Served over plain HTTP, so browsers ignore HSTS here. On the live site it applies.');
